@@ -7,7 +7,9 @@ pipe, which that command requires.
 
 Set CHROME to use another binary.
 """
+import atexit
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -18,14 +20,20 @@ SCREENSHOTS = REPO / "dist" / "screenshots"
 
 async def launch(playwright, viewport=None, extra_args=()):
     """Return (context, extension_id)."""
+    profile = tempfile.mkdtemp(prefix="meh-profile-")
     ctx = await playwright.chromium.launch_persistent_context(
-        tempfile.mkdtemp(prefix="meh-profile-"),
+        profile,
         executable_path=CHROME,
         headless=True,
         viewport=viewport,
         args=["--enable-unsafe-extension-debugging", *extra_args],
         ignore_default_args=["--disable-extensions"],
     )
+    # A fresh profile per launch; delete it when the browser closes, or a day of
+    # test runs leaves a hundred of them in the temp folder.
+    # At exit as well: on "close" Chrome may still be writing to the folder.
+    ctx.on("close", lambda *_: shutil.rmtree(profile, ignore_errors=True))
+    atexit.register(shutil.rmtree, profile, ignore_errors=True)
     session = await ctx.browser.new_browser_cdp_session()
     result = await session.send("Extensions.loadUnpacked", {"path": str(REPO)})
     return ctx, result["id"]

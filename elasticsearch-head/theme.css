@@ -772,3 +772,136 @@ INPUT[type="checkbox"] {
 .uiNodesView-hasAlias {
     color: #1c2430;
 }
+
+/* ---------- JSON editor (json-editor.js) ----------
+   .jsonEditor-highlight and .jsonEditor-input must share font, line height,
+   padding and white-space exactly, or the caret drifts from the coloured text. */
+.jsonEditor {
+    display: flex;
+    margin: 6px 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--code-bg);
+    overflow: hidden;
+}
+.jsonEditor:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.jsonEditor-gutter,
+.jsonEditor-highlight,
+.uiApp-body TEXTAREA.jsonEditor-input {
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    font: 13px/20px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 0;
+    tab-size: 2;
+    white-space: pre;
+}
+.jsonEditor-gutter {
+    flex: none;
+    min-width: 22px;
+    padding-left: 8px;
+    padding-right: 8px;
+    text-align: right;
+    color: var(--faint);
+    border-right: 1px solid var(--line);
+    overflow: hidden;
+    user-select: none;
+}
+.jsonEditor-errorLine {
+    color: #fff;
+    background: var(--red);
+    border-radius: 3px;
+    margin: 0 -4px;
+    padding: 0 4px;
+}
+.jsonEditor-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+.jsonEditor-highlight {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--muted);
+}
+.uiApp-body TEXTAREA.jsonEditor-input {
+    display: block;
+    position: relative;
+    width: 100%;
+    max-width: none;
+    height: 340px;
+    min-height: 120px;
+    border-radius: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--text);
+    resize: vertical;
+    overflow: auto;
+    outline: none;
+}
+.jsonEditor-input::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: transparent;
+}
+.jsonEditor-key {
+    color: var(--accent-text);
+}
+.jsonEditor-string {
+    color: var(--json-string);
+}
+.jsonEditor-number {
+    color: var(--json-number);
+}
+.jsonEditor-boolean {
+    color: var(--json-boolean);
+}
+.jsonEditor-null {
+    color: var(--json-null);
+}
+.uiAnyRequest-jsonErr {
+    clear: both;
+    padding-top: 6px;
+    font-size: 13px;
+}
+.uiAnyRequest-jsonErr.ok {
+    color: var(--green);
+}
+.uiAnyRequest-jsonErr.ok:not(:empty)::before {
+    font-family: FontAwesome;
+    content: "\f00c";
+    margin-right: 6px;
+}
+/* wider request column for the editor */
+.uiAnyRequest-request {
+    width: 440px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+.uiAnyRequest-out {
+    margin-left: 452px;
+}
+.uiApp-body BUTTON.uiAnyRequest-send:not(.uiButton) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.uiApp-body BUTTON.uiAnyRequest-send:not(.uiButton):hover {
+    background: var(--accent-hover);
+}
+.uiAnyRequest-send::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    content: "\f04b";
+    font-size: 10px;
+    margin-right: 7px;
+}
+/* the dark accent is light, so text on it is dark */
+html[data-theme="dark"] .uiApp-body BUTTON.uiAnyRequest-send:not(.uiButton),
+html[data-theme="dark"] .uiConnectCard-submit {
+    color: #0d1520;
+}

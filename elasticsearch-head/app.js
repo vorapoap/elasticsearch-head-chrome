@@ -3213,6 +3213,15 @@
             this.outEl = this.el.find("DIV.uiAnyRequest-out");
             this.errEl = this.el.find("DIV.uiAnyRequest-jsonErr");
             this.typeEl.val("GET");
+            // json-editor.js: colours, line numbers and live checking on the body textarea.
+            // this.dataEl stays the textarea, so .val() reads work; after a .val(x) write,
+            // call this.editor.refresh().
+            this.editor = JsonEditor.attach(this.dataEl[0], {
+                onValidate: this._editorStatus_handler,
+                onSubmit: function () {
+                    this._request_handler({});
+                }.bind(this),
+            });
             this.attach(parent);
             this.setHistoryItem(this.history[this.history.length - 1]);
         },
@@ -3221,6 +3230,17 @@
             this.typeEl.val(item.type);
             this.dataEl.val(item.query);
             this.transformEl.val(item.transform);
+            // history keeps queries on one line; show them indented
+            this.editor.format();
+        },
+        _editorStatus_handler: function (result) {
+            var text = "";
+            if (!result.ok) {
+                text = (result.line ? i18n.text("AnyRequest.ErrorAt").replace("{0}", result.line).replace("{1}", result.col) : "") + result.message;
+            } else if (!result.empty) {
+                text = i18n.text("AnyRequest.ValidJSON");
+            }
+            this.errEl.toggleClass("ok", result.ok).text(text);
         },
         _request_handler: function (ev) {
             if (!this._validateJson_handler()) {
@@ -3354,13 +3374,13 @@
             try {
                 j = JSON.parse(jsonData);
             } catch (e) {
-                this.errEl.text(e.message);
+                this.editor.refresh(); // shows the error and its line
                 return false;
             }
-            this.errEl.text("");
             if (this.prettyEl.attr("checked")) {
                 this.dataEl.val(JSON.stringify(j, null, "  "));
             }
+            this.editor.refresh();
             return true;
         },
         _historyClick_handler: function (ev) {
@@ -3413,9 +3433,10 @@
                                         },
                                         {
                                             tag: "BUTTON",
-                                            cls: "uiButton-content",
+                                            cls: "uiButton-content uiAnyRequest-send",
                                             css: { cssFloat: "right" },
                                             type: "button",
+                                            title: i18n.text("AnyRequest.SendHint"),
                                             children: [{ tag: "B", text: i18n.text("AnyRequest.Request") }],
                                             onclick: this._request_handler,
                                         },
@@ -3423,8 +3444,10 @@
                                             tag: "BUTTON",
                                             cls: "uiButton-content",
                                             type: "button",
-                                            text: i18n.text("AnyRequest.ValidateJSON"),
-                                            onclick: this._validateJson_handler,
+                                            text: i18n.text("AnyRequest.Format"),
+                                            onclick: function () {
+                                                this.editor.format();
+                                            }.bind(this),
                                         },
                                         {
                                             tag: "LABEL",
