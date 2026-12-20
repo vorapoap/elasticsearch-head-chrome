@@ -4563,7 +4563,8 @@
             }[info.state];
             $(".uiHeader-status")
                 .text(copy.status)
-                .css("background", info.state === "unreachable" ? "grey" : "#b45309");
+                .css("background", info.state === "unreachable" ? "grey" : "#b45309")
+                .attr("data-health", info.state === "unreachable" ? "none" : "login");
 
             var card = $.joey({
                 tag: "FORM",
@@ -4701,8 +4702,17 @@
             this._updateServerSelect(base_uri, data.cluster_name);
         },
         _removeServer_handler: function () {
+            var selected = this.el.find(".uiClusterSelector-select select").val();
+            if (!selected) {
+                return;
+            }
+            // not i18n.text(key, arg): it throws on a key the language lacks, and escapes the URL
+            var question = (i18n.text("Header.RemoveClusterConfirm") || "Remove {0} from the list?").replace("{0}", this._hideCredentialsInURI(selected));
+            if (!window.confirm(question)) {
+                return;
+            }
             cluster_list = this.prefs.get("app-cluster_list");
-            delete cluster_list[this.el.find(".uiClusterSelector-select select").val()];
+            delete cluster_list[selected];
             this.prefs.set("app-cluster_list", cluster_list);
             this._updateServerSelect();
             this._reconnect_handler();
@@ -4770,6 +4780,7 @@
                     {
                         tag: "BUTTON",
                         type: "button",
+                        cls: "uiClusterConnect-add",
                         text: i18n.text("Header.NewConnect"),
                         onclick: this._promptConnect_handler,
                     },
@@ -4790,6 +4801,8 @@
                     {
                         tag: "BUTTON",
                         type: "button",
+                        cls: "uiClusterConnect-remove",
+                        title: i18n.text("Header.RemoveCluster") || "Remove this cluster from the list",
                         text: i18n.text("Header.ServerListRemove"),
                         onclick: this._removeServer_handler,
                     },
@@ -5297,10 +5310,13 @@
                     var colour = state.clusterHealth.status;
                     var name = state.clusterState.cluster_name;
                     this.nameEl.text(name);
-                    this.statEl.text(i18n.text("Header.ClusterHealth", colour, shards.successful, shards.total)).css("background", colour);
+                    this.statEl
+                        .text(i18n.text("Header.ClusterHealth", colour, shards.successful, shards.total))
+                        .css("background", colour)
+                        .attr("data-health", colour);
                 }.bind(this)
             );
-            this.statEl.text(i18n.text("Header.ClusterNotConnected")).css("background", "grey");
+            this.statEl.text(i18n.text("Header.ClusterNotConnected")).css("background", "grey").attr("data-health", "none");
             this._clusterState.refresh();
         },
         _main_template: function () {
@@ -5308,10 +5324,29 @@
                 tag: "DIV",
                 cls: this._baseCls,
                 children: [
-                    { tag: "H1", text: i18n.text("General.Elasticsearch") + " Multi-head(s)" },
+                    { tag: "H1", text: "Multi Elasticsearch Heads" },
                     this._clusterConnect,
                     { tag: "SPAN", cls: "uiHeader-name uiDisplayNone" },
-                    { tag: "SPAN", cls: "pull-right", children: [this._quickMenu] },
+                    {
+                        tag: "SPAN",
+                        cls: "pull-right",
+                        children: [
+                            {
+                                tag: "BUTTON",
+                                type: "button",
+                                cls: "uiThemeToggle",
+                                title: i18n.text("Header.Theme") || "Light or dark",
+                                onclick: function () {
+                                    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                                    document.documentElement.setAttribute("data-theme", next);
+                                    try {
+                                        localStorage.setItem("meh-theme", next);
+                                    } catch (e) {}
+                                },
+                            },
+                            this._quickMenu,
+                        ],
+                    },
                     { tag: "SPAN", cls: "uiHeader-status" },
                 ],
             };
@@ -5631,32 +5666,32 @@
                                 children: [
                                     {
                                         tag: "DIV",
-                                        cls: "uiApp-headerMenuItem pull-left",
+                                        cls: "uiApp-headerMenuItem pull-left tab-overview",
                                         text: i18n.text("Nav.Overview"),
                                         onclick: this._openClusterOverview_handler,
                                     },
                                     {
                                         tag: "DIV",
-                                        cls: "uiApp-headerMenuItem pull-left",
+                                        cls: "uiApp-headerMenuItem pull-left tab-indices",
                                         text: i18n.text("Nav.Indices"),
                                         onclick: this._openIndexOverview_handler,
                                     },
                                     {
                                         tag: "DIV",
-                                        cls: "uiApp-headerMenuItem pull-left",
+                                        cls: "uiApp-headerMenuItem pull-left tab-browser",
                                         text: i18n.text("Nav.Browser"),
                                         onclick: this._openBrowser_handler,
                                     },
                                     {
                                         tag: "DIV",
-                                        cls: "uiApp-headerMenuItem pull-left",
+                                        cls: "uiApp-headerMenuItem pull-left tab-query",
                                         text: i18n.text("Nav.StructuredQuery"),
                                         onclick: this._openStructuredQuery_handler,
                                         children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", text: " [+]" }],
                                     },
                                     {
                                         tag: "DIV",
-                                        cls: "uiApp-headerMenuItem pull-left",
+                                        cls: "uiApp-headerMenuItem pull-left tab-request",
                                         text: i18n.text("Nav.AnyRequest"),
                                         onclick: this._openAnyRequest_handler,
                                         children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", text: " [+]" }],

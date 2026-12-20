@@ -47,7 +47,7 @@ class H(BaseHTTPRequestHandler):
         elif p.startswith('/_aliases') or p.startswith('/_alias'): d={name:{"aliases":{a:{} for a in ALIAS.get(name,[])}} for name in IDX}
         elif p.startswith('/_stats'): d=stats()
         elif p.startswith('/_cat/indices'): d=cat()
-        elif p.endswith('/_search') or p=='/_search': d={"took":4,"timed_out":False,"hits":{"total":{"value":3,"relation":"eq"},"hits":[{"_index":"orders","_id":"1001","_score":1.0,"_source":{"order_id":1001,"customer":"Somchai","total":1290.5,"status":"shipped"}},{"_index":"orders","_id":"1002","_score":1.0,"_source":{"order_id":1002,"customer":"Malee","total":480.0,"status":"paid"}},{"_index":"orders","_id":"1003","_score":1.0,"_source":{"order_id":1003,"customer":"Anan","total":2210.0,"status":"shipped"}}]}}
+        elif p.endswith('/_search') or p=='/_search': d={"took":4,"timed_out":False,"_shards":{"total":2,"successful":2,"skipped":0,"failed":0},"hits":{"total":{"value":3,"relation":"eq"},"hits":[{"_index":"orders","_id":"1001","_score":1.0,"_source":{"order_id":1001,"customer":"Somchai","total":1290.5,"status":"shipped"}},{"_index":"orders","_id":"1002","_score":1.0,"_source":{"order_id":1002,"customer":"Malee","total":480.0,"status":"paid"}},{"_index":"orders","_id":"1003","_score":1.0,"_source":{"order_id":1003,"customer":"Anan","total":2210.0,"status":"shipped"}}]}}
         else: d={}
         b=json.dumps(d).encode()
         self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)

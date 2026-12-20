@@ -1,0 +1,774 @@
+/* 0.5 look. Loaded after app.css and overrides it; app.css keeps the layout
+   rules that the widgets depend on. Colours come from the variables below,
+   so dark mode is only a second set of values (html[data-theme="dark"],
+   set by theme.js before the page paints).
+   Icons are Font Awesome 4, which vendor.css already bundles. */
+
+:root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --line: #e3e6eb;
+    --line-strong: #cfd4dc;
+    --text: #1c2430;
+    --muted: #5d6878;
+    --faint: #8a94a3;
+    --accent: #2563c9;
+    --accent-hover: #1d4fa3;
+    --accent-soft: #e8f0fd;
+    --accent-text: #1d4fa3;
+    --green: #17914a;
+    --green-soft: #e3f5ea;
+    --yellow: #a16207;
+    --yellow-soft: #fdf3d3;
+    --red: #c5352b;
+    --red-soft: #fde8e6;
+    --orange: #b45309;
+    --orange-soft: #fdecd8;
+    --grey-soft: #eceef2;
+    --row: #f7f8fa;
+    --code-bg: #fbfcfd;
+    --shadow: 0 8px 28px rgba(16, 24, 40, 0.14);
+    --json-key: #1c2430;
+    --json-string: #17743d;
+    --json-number: #b4530a;
+    --json-boolean: #8b3fc4;
+    --json-null: #c5352b;
+    --selected: #2563c9;
+    color-scheme: light;
+}
+html[data-theme="dark"] {
+    --bg: #12161c;
+    --panel: #1a2029;
+    --line: #2a323e;
+    --line-strong: #3a4452;
+    --text: #e6eaf0;
+    --muted: #a3adbb;
+    --faint: #7a8594;
+    --accent: #5b9cf5;
+    --accent-hover: #7fb2f8;
+    --accent-soft: #1f2f4a;
+    --accent-text: #9cc3fb;
+    --green: #3fca7a;
+    --green-soft: #173324;
+    --yellow: #e2b04a;
+    --yellow-soft: #3a2f12;
+    --red: #f0796f;
+    --red-soft: #3d1c19;
+    --orange: #f0a765;
+    --orange-soft: #3b2613;
+    --grey-soft: #252d38;
+    --row: #1e2530;
+    --code-bg: #161b23;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --json-key: #e6eaf0;
+    --json-string: #7fd6a0;
+    --json-number: #f0a765;
+    --json-boolean: #c79bf0;
+    --json-null: #f0796f;
+    --selected: #2f5fae;
+    color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+HTML,
+BODY {
+    background: var(--bg);
+    color: var(--text);
+}
+BODY {
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+BUTTON,
+SELECT,
+INPUT,
+TEXTAREA {
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+}
+INPUT[type="text"],
+INPUT[type="password"],
+INPUT:not([type]),
+TEXTAREA,
+SELECT {
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 5px 8px;
+}
+TEXTAREA {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+INPUT:focus,
+TEXTAREA:focus,
+SELECT:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+}
+A {
+    color: var(--accent-text);
+}
+H2 {
+    font-size: 16px;
+}
+
+/* ---------- header ---------- */
+.uiApp-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+.uiHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+}
+.uiApp-header H1 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 0 8px 0 0;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+.uiApp-header H1::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    flex: none;
+    background: url("../icons/meh-icon.svg") center / contain no-repeat;
+}
+.uiClusterConnect {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.uiClusterSelector-select SELECT {
+    height: 34px;
+    min-width: 220px;
+    max-width: 380px;
+    margin: 0;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 550;
+}
+.uiClusterConnect BUTTON {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    font-size: 13.5px;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.uiClusterConnect BUTTON:hover,
+.uiThemeToggle:hover {
+    background: var(--grey-soft);
+}
+.uiClusterConnect-add::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    content: "\f067";
+    font-size: 12px;
+}
+/* the remove button shows an icon; its "-" label stays for screen readers */
+.uiClusterConnect BUTTON.uiClusterConnect-remove {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    color: var(--muted);
+}
+.uiClusterConnect-remove::before {
+    font-family: FontAwesome;
+    content: "\f014";
+    font-size: 15px;
+}
+.uiHeader-status {
+    order: 2;
+    float: none;
+    min-width: 0;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 46%;
+    /* the widget sets an inline background (green, yellow, red, grey); the
+       data-health attribute set next to it picks the themed pair instead */
+    background: var(--grey-soft) !important;
+    color: var(--muted);
+}
+.uiHeader-status::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+}
+.uiHeader-status[data-health="green"] {
+    background: var(--green-soft) !important;
+    color: var(--green);
+}
+.uiHeader-status[data-health="yellow"] {
+    background: var(--yellow-soft) !important;
+    color: var(--yellow);
+}
+.uiHeader-status[data-health="red"] {
+    background: var(--red-soft) !important;
+    color: var(--red);
+}
+.uiHeader-status[data-health="login"] {
+    background: var(--orange-soft) !important;
+    color: var(--orange);
+}
+.uiHeader > .pull-right {
+    order: 3;
+    float: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.uiThemeToggle {
+    width: 34px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+.uiThemeToggle::before {
+    font-family: FontAwesome;
+    content: "\f186";
+    font-size: 16px;
+}
+html[data-theme="dark"] .uiThemeToggle::before {
+    content: "\f185";
+}
+
+/* ---------- tabs ---------- */
+.uiApp-headerMenu {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 0;
+}
+.uiApp-headerMenuItem {
+    float: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: auto;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-weight: 550;
+    white-space: nowrap;
+}
+.uiApp-headerMenuItem:hover {
+    color: var(--text);
+}
+.uiApp-headerMenu .active {
+    background: transparent;
+    color: var(--accent-text);
+    border-bottom-color: var(--accent);
+}
+.uiApp-headerMenuItem::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+    content: "\f120";
+}
+.uiApp-headerMenuItem.tab-overview::before {
+    content: "\f009";
+}
+.uiApp-headerMenuItem.tab-indices::before {
+    content: "\f03a";
+}
+.uiApp-headerMenuItem.tab-browser::before {
+    content: "\f0ce";
+}
+.uiApp-headerMenuItem.tab-query::before {
+    content: "\f0b0";
+}
+.uiApp-headerMenuItem A {
+    font-size: 0;
+    color: var(--faint);
+    cursor: pointer;
+    text-decoration: none;
+    padding: 4px;
+    border-radius: 4px;
+}
+.uiApp-headerMenuItem A::before {
+    font-family: FontAwesome;
+    font-size: 11px;
+}
+.uiApp-headerNewMenuItem::before {
+    content: "\f067";
+}
+.uiApp-headerMenuItem A:not(.uiApp-headerNewMenuItem)::before {
+    content: "\f00d";
+}
+.uiApp-headerMenuItem A:hover {
+    background: var(--grey-soft);
+    color: var(--text);
+}
+.uiApp-body {
+    padding-top: 98px;
+}
+
+/* ---------- buttons and menus ---------- */
+.uiButton {
+    margin: 2px;
+}
+.uiButton-content,
+.uiNodesView-controls .uiButton-content,
+.uiHeader .uiMenuButton .uiButton-content,
+.uiNodesView .uiMenuButton .uiButton-content,
+.uiSplitButton .uiButton:last-child .uiButton-content {
+    height: auto;
+    margin-top: 0;
+    padding: 5px 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    font-weight: 550;
+    font-size: 13.5px;
+}
+.uiButton:hover .uiButton-content,
+.uiButton.active .uiButton-content,
+.uiButton:active .uiButton-content {
+    background: var(--grey-soft);
+}
+.uiButton.disabled .uiButton-content,
+.uiButton.disabled:active .uiButton-content {
+    border-color: var(--line);
+    background: var(--bg);
+    color: var(--faint);
+}
+.uiButton-label {
+    padding: 0 6px;
+}
+.uiMenuButton .uiButton-label {
+    background-image: none;
+    padding-right: 6px;
+}
+.uiMenuButton .uiButton-label::after {
+    font-family: FontAwesome;
+    font-weight: normal;
+    content: "\f107";
+    margin-left: 7px;
+    color: var(--muted);
+}
+.uiSplitButton .uiButton:first-child .uiButton-content {
+    border-radius: 8px 0 0 8px;
+    border-right-color: var(--line-strong);
+}
+.uiSplitButton .uiButton:last-child {
+    margin-left: -3px;
+}
+.uiSplitButton .uiButton:last-child .uiButton-content {
+    border-radius: 0 8px 8px 0;
+}
+.uiSplitButton .uiMenuButton .uiButton-label {
+    padding: 0;
+    font-size: 0;
+}
+.uiSplitButton .uiMenuButton .uiButton-label::after {
+    font-size: 13.5px;
+    margin: 0 4px;
+}
+.uiNodesView .uiMenuButton .uiButton-content,
+.uiNodesView-controls .uiButton-content {
+    padding: 2px 2px;
+    border-radius: 6px;
+    font-size: 12.5px;
+}
+.uiNodesView .uiMenuButton.active .uiButton-content,
+.uiNodesView .uiMenuButton:active .uiButton-content {
+    border-radius: 6px;
+}
+.uiMenuPanel {
+    margin-top: 2px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+.uiMenuPanel LI {
+    border-bottom: 0;
+    border-radius: 6px;
+}
+.uiMenuPanel LI:hover {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+.disabled .uiMenuPanel-label {
+    color: var(--faint);
+}
+
+/* ---------- toolbar ---------- */
+.uiToolbar {
+    display: flow-root;
+    height: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+.uiToolbar H2 {
+    font-size: 16px;
+}
+.uiToolbar .uiTextField INPUT {
+    height: 32px;
+    box-sizing: border-box;
+    border-radius: 8px;
+}
+
+/* ---------- tables ---------- */
+TABLE.table TBODY.striped TR:nth-child(odd),
+.uiNodesView-node:nth-child(odd),
+.uiTable-body TABLE TR:nth-child(even) {
+    background: var(--row);
+}
+.uiNodesView TH,
+.uiNodesView TD {
+    border-color: var(--line);
+}
+.uiNodesView TH H3 {
+    font-size: 14px;
+    font-weight: 650;
+}
+.uiNodesView TH.close,
+.uiNodesView TD.close {
+    color: var(--faint);
+    background: var(--bg);
+}
+.uiNodesView-nullReplica,
+.uiNodesView-replica {
+    height: 22px;
+    min-width: 22px;
+    line-height: 22px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-weight: 650;
+}
+.uiNodesView-replica.state-STARTED {
+    background: transparent;
+    border-color: var(--green);
+    color: var(--green);
+}
+.uiNodesView-replica.primary,
+.uiNodesView-replica.primary.state-STARTED {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+.uiNodesView-replica.state-INITIALIZING {
+    background: var(--yellow-soft);
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+.uiNodesView-replica.state-RELOCATING {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+.uiNodesView-replica.state-UNASSIGNED {
+    background: var(--grey-soft);
+    border-color: var(--faint);
+    color: var(--muted);
+}
+.uiTable-header-row,
+.uiTable-header-row .uiTable-sort {
+    background: var(--row);
+}
+.uiTable-header-row TH {
+    border-right-color: var(--line);
+    font-weight: 650;
+}
+.uiTable-header-row TH > DIV,
+.uiTable-header-row TH.uiTable-sort > DIV {
+    border-right-color: transparent;
+}
+.uiTable-header-row .uiTable-sort {
+    color: var(--accent-text);
+}
+.uiTable-body TABLE TR.selected {
+    background: var(--selected);
+    color: #fff;
+}
+
+/* ---------- JSON ---------- */
+DIV.uiJsonPretty-object {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.expando > SPAN.uiJsonPretty-name:before {
+    color: var(--faint);
+}
+SPAN.uiJsonPretty-string,
+SPAN.uiJsonPretty-string A {
+    color: var(--json-string);
+}
+SPAN.uiJsonPretty-number {
+    color: var(--json-number);
+}
+SPAN.uiJsonPretty-null {
+    color: var(--json-null);
+}
+SPAN.uiJsonPretty-boolean {
+    color: var(--json-boolean);
+}
+
+/* ---------- panels and dialogs ---------- */
+.uiPanel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.uiPanel-titleBar {
+    background: var(--row);
+    border-bottom: 1px solid var(--line);
+    font-weight: 650;
+    padding: 8px 12px;
+}
+.uiPanel-close {
+    top: 8px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0;
+}
+.uiPanel-close::before {
+    font-family: FontAwesome;
+    content: "\f00d";
+    font-size: 13px;
+}
+.uiPanel-close:hover {
+    background: var(--grey-soft);
+}
+.uiInfoPanel,
+.uiInfoPanel .uiPanel-titleBar,
+.uiInfoPanel .uiPanel-body {
+    background: var(--panel);
+    color: var(--text);
+    border-color: var(--line);
+}
+.uiInfoPanel {
+    border-radius: 10px;
+}
+.uiInfoPanel .uiPanel-titleBar {
+    background: var(--row);
+}
+.uiInfoPanel .uiPanel-close,
+.uiInfoPanel .uiPanel-close:hover {
+    height: 18px;
+    top: 8px;
+    background: transparent;
+    color: var(--muted);
+}
+.uiJsonPanel SPAN.uiJsonPretty-string {
+    color: var(--json-string);
+}
+.uiJsonPanel SPAN.uiJsonPretty-number {
+    color: var(--json-number);
+}
+.uiJsonPanel SPAN.uiJsonPretty-null {
+    color: var(--json-null);
+}
+.uiJsonPanel SPAN.uiJsonPretty-boolean {
+    color: var(--json-boolean);
+}
+.modalContent {
+    background: var(--panel);
+    color: var(--text);
+}
+
+/* ---------- query screens ---------- */
+.uiSidebarSection-head {
+    background-color: var(--grey-soft);
+    background-image: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-weight: 600;
+}
+.uiSidebarSection-head::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    content: "\f105";
+    display: inline-block;
+    width: 14px;
+    color: var(--muted);
+}
+.uiSidebarSection-head.shown::before {
+    content: "\f107";
+}
+.uiSidebarSection-help {
+    color: var(--accent-text);
+}
+.uiAnyRequest-request,
+.uiQueryFilter {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+}
+.uiAnyRequest-jsonErr,
+.require {
+    color: var(--red);
+}
+.uiQueryFilter-booble {
+    background: var(--grey-soft);
+    border-color: var(--grey-soft);
+}
+.uiQueryFilter-booble.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+.uiQueryFilter-filterName {
+    background-color: var(--grey-soft);
+    border-radius: 4px;
+}
+
+/* ---------- connect form ---------- */
+.uiConnectCard {
+    background: var(--panel);
+    border-color: var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+.uiConnectCard-detail,
+.uiConnectCard LABEL {
+    color: var(--muted);
+}
+.uiConnectCard INPUT {
+    border-color: var(--line-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.uiConnectCard-error {
+    color: var(--red);
+}
+.uiConnectCard-submit {
+    background: var(--accent);
+    border-color: var(--accent);
+    border-radius: 8px;
+}
+.uiConnectCard-submit:hover {
+    background: var(--accent-hover);
+}
+.uiConnectCard-note {
+    color: var(--faint);
+}
+
+/* ---------- fit and finish ---------- */
+.uiApp-body INPUT,
+.uiApp-body TEXTAREA,
+.uiPanel INPUT,
+.uiPanel TEXTAREA {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+/* plain buttons the widgets do not wrap in .uiButton (dialog footers, + / -) */
+.uiApp-body BUTTON:not(.uiButton):not(.uiConnectCard-submit),
+.uiPanel BUTTON:not(.uiButton) {
+    min-height: 28px;
+    padding: 3px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--panel);
+    font-weight: 550;
+    cursor: pointer;
+}
+.uiApp-body BUTTON:not(.uiButton):not(.uiConnectCard-submit):hover,
+.uiPanel BUTTON:not(.uiButton):hover {
+    background: var(--grey-soft);
+}
+.uiPanel-titleBar {
+    text-align: left;
+}
+.uiPanel-close {
+    float: right;
+    left: auto;
+    right: 0;
+    top: 0;
+    padding: 0;
+    text-align: center;
+    text-shadow: none;
+}
+.uiPanel-body {
+    padding: 4px 12px 12px;
+}
+.uiPanelForm-label {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+}
+.shown > .uiSidebarSection-head::before {
+    content: "\f107";
+}
+.uiSidebarSection-body {
+    padding: 6px 2px;
+}
+.uiNodesView {
+    background: var(--panel);
+}
+.uiAnyRequest-request INPUT[type="text"],
+.uiAnyRequest-request TEXTAREA {
+    width: 100%;
+}
+.anyRequest INPUT[name="path"] {
+    width: calc(100% - 90px);
+}
+INPUT[type="checkbox"] {
+    margin: 0 5px 0 8px;
+    vertical-align: -1px;
+    accent-color: var(--accent);
+}
+/* alias bars keep their own pastel colours, so their text stays dark in both themes */
+.uiNodesView-hasAlias {
+    color: #1c2430;
+}
