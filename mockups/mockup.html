@@ -1,0 +1,363 @@
+<!doctype html>
+<!-- 0.5 UI refresh mockups. Static pictures only: nothing here is wired up.
+     Open with ?s=overview | indices | console, and &theme=dark for the dark look.
+     Render to PNG with: .venv/bin/python mockups/render.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MEH 0.5 mockup</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --line: #e3e6eb; --line-strong: #cfd4dc;
+  --text: #1c2430; --muted: #5d6878; --faint: #8a94a3;
+  --accent: #2563c9; --accent-soft: #e8f0fd; --accent-text: #1d4fa3;
+  --green: #17914a; --green-soft: #e3f5ea; --yellow: #b7791f; --red: #c5352b;
+  --primary-shard: #17914a; --replica-shard: #ffffff;
+  --row: #fafbfc; --code-bg: #fbfcfd;
+  --k: #1d4fa3; --s: #17743d; --n: #b4530a; --b: #8b3fc4; --p: #8a94a3;
+}
+[data-theme="dark"] {
+  --bg: #12161c; --panel: #1a2029; --line: #2a323e; --line-strong: #3a4452;
+  --text: #e6eaf0; --muted: #a3adbb; --faint: #7a8594;
+  --accent: #5b9cf5; --accent-soft: #1f2f4a; --accent-text: #9cc3fb;
+  --green: #3fca7a; --green-soft: #173324; --yellow: #e2b04a; --red: #f0796f;
+  --primary-shard: #2fae66; --replica-shard: #1a2029;
+  --row: #1e2530; --code-bg: #161b23;
+  --k: #8cb8f7; --s: #7fd6a0; --n: #f0a765; --b: #c79bf0; --p: #7a8594;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  width: 1280px; height: 800px; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.screen { display: none; height: 100%; flex-direction: column; }
+.screen.on { display: flex; }
+
+/* top bar */
+.top { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; }
+.logo { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.logo svg { width: 16px; height: 16px; }
+.switch { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 10px 0 12px; margin-left: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); min-width: 330px; }
+.switch b { font-weight: 600; }
+.switch .addr { color: var(--muted); font-size: 13px; }
+.switch .ver { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: none; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-weight: 550; font-size: 13.5px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ghost { border-color: transparent; color: var(--muted); padding: 0 8px; }
+.btn.sm { height: 28px; font-size: 13px; padding: 0 9px; border-radius: 6px; }
+.grow { flex: 1; }
+.health { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-weight: 600; font-size: 13.5px; }
+.health span { font-weight: 450; color: var(--muted); }
+
+/* tabs */
+.tabs { height: 44px; flex: none; display: flex; align-items: stretch; gap: 2px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.tab { display: flex; align-items: center; gap: 7px; padding: 0 12px; color: var(--muted); font-weight: 550; font-size: 14px; border-bottom: 2px solid transparent; }
+.tab.on { color: var(--accent-text); border-bottom-color: var(--accent); }
+.tab .plus { color: var(--faint); margin-left: 2px; }
+
+/* toolbar */
+.bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+.field { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--faint); width: 260px; font-size: 13.5px; }
+.toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-left: 6px; }
+.sw { width: 30px; height: 18px; border-radius: 9px; background: var(--accent); position: relative; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 14px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.count { color: var(--muted); font-size: 13px; }
+
+/* overview grid */
+.gridwrap { flex: 1; margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+table.grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.grid th, .grid td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; text-align: left; font-weight: 400; }
+.grid th:last-child, .grid td:last-child { border-right: 0; }
+.grid col.node { width: 236px; }
+.idx-name { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 14px; }
+.idx-name .more { margin-left: auto; color: var(--faint); }
+.idx-meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.idx-meta b { color: var(--text); font-weight: 550; }
+.chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; padding: 1px 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 550; }
+.node { display: flex; align-items: center; gap: 9px; }
+.node .nm { font-weight: 650; white-space: nowrap; }
+.node .sub { color: var(--muted); font-size: 12.5px; }
+.node .badge { margin-left: auto; font-size: 11px; font-weight: 650; color: var(--accent-text); background: var(--accent-soft); border-radius: 4px; padding: 1px 6px; }
+.node .more { margin-left: auto; color: var(--faint); }
+.node .badge + .more { margin-left: 4px; }
+.shards { display: flex; gap: 5px; flex-wrap: wrap; }
+.sh { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 12.5px; font-weight: 650; font-style: normal; }
+.sh.p { background: var(--primary-shard); color: #fff; }
+.sh.r { background: var(--replica-shard); color: var(--green); border: 1.5px solid var(--primary-shard); }
+tr.noderow:nth-child(even) td { background: var(--row); }
+.legend { display: flex; align-items: center; gap: 14px; margin-left: auto; color: var(--muted); font-size: 12.5px; }
+.legend .sh { width: 16px; height: 16px; border-radius: 4px; display: inline-grid; margin-right: 5px; vertical-align: -3px; }
+
+/* indices table */
+.card { flex: 1; margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+table.list { border-collapse: collapse; width: 100%; }
+.list th { text-align: left; font-size: 12px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--row); white-space: nowrap; }
+.list th svg { width: 12px; height: 12px; vertical-align: -1px; }
+.list td { padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.list tr:last-child td { border-bottom: 0; }
+.list td.num, .list th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.list .name { font-weight: 650; display: flex; align-items: center; gap: 9px; }
+.list .sys { color: var(--muted); font-weight: 500; }
+.list .dim { color: var(--muted); }
+.list .actions { color: var(--faint); text-align: right; width: 40px; }
+.sizebar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 5px; width: 120px; margin-left: auto; }
+.sizebar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+
+/* console */
+.console { flex: 1; display: grid; grid-template-columns: 470px 1fr; gap: 12px; padding: 12px 16px 16px; min-height: 0; }
+.pane { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.reqline { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+.method { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--n); }
+.path { flex: 1; display: flex; align-items: center; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 13.5px; }
+.path .host { color: var(--faint); }
+.kbd { font-size: 11px; border: 1px solid rgba(255,255,255,0.45); border-radius: 4px; padding: 0 4px; margin-left: 4px; opacity: 0.9; }
+.editor { flex: 1; display: grid; grid-template-columns: 38px 1fr; background: var(--code-bg); font-size: 13.5px; line-height: 21px; min-height: 0; }
+.gutter { color: var(--faint); text-align: right; padding: 10px 8px 0 0; border-right: 1px solid var(--line); user-select: none; }
+.code { padding: 10px 12px 0; white-space: pre; }
+.k { color: var(--k); } .s { color: var(--s); } .n { color: var(--n); } .b { color: var(--b); } .p { color: var(--p); }
+.edfoot { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.ok { color: var(--green); display: inline-flex; align-items: center; gap: 4px; font-weight: 550; }
+.subtabs { display: flex; gap: 4px; padding: 8px 10px 0; border-top: 1px solid var(--line); }
+.subtab { padding: 5px 10px; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 550; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.subtab.on { color: var(--accent-text); background: var(--accent-soft); }
+.hist { padding: 4px 10px 10px; font-size: 13px; }
+.hrow { display: flex; align-items: center; gap: 9px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.hrow:last-child { border-bottom: 0; }
+.mb { width: 44px; text-align: center; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 0; }
+.mb.get { color: var(--green); background: var(--green-soft); }
+.mb.post { color: var(--n); background: color-mix(in srgb, var(--n) 14%, transparent); }
+.hrow .t { margin-left: auto; color: var(--faint); font-size: 12px; }
+.reshead { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px; background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 13px; }
+.stat { color: var(--muted); font-size: 13px; }
+.stat b { color: var(--text); font-weight: 600; }
+.seg { display: flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; font-size: 13px; font-weight: 550; }
+.seg span { padding: 3px 10px; color: var(--muted); }
+.seg span.on { background: var(--accent-soft); color: var(--accent-text); }
+.resbody { flex: 1; display: grid; grid-template-columns: 38px 1fr; background: var(--code-bg); font-size: 13.5px; line-height: 21px; min-height: 0; overflow: hidden; }
+.fold { color: var(--faint); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5" opacity="0"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8L4 5Z"/></symbol>
+    <symbol id="term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="2.6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 5v14l12-7L7 5Z" fill="currentColor"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.700 5.600 6.100.800-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.800L12 3Z"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h.01M7 16.500h.01"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M12 5v14M7 14l5 5 5-5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></symbol>
+  </defs>
+</svg>
+
+<!-- shared header, cloned into each screen by the script below -->
+<template id="chrome">
+  <div class="top">
+    <div class="brand"><div class="logo"><svg class="i"><use href="#layers"/></svg></div>Multi Elasticsearch Heads</div>
+    <div class="switch"><i class="dot"></i><b>prod-search</b><span class="addr">es-prod.internal:9200</span><span class="ver">8.15.0</span><svg class="i"><use href="#chev"/></svg></div>
+    <div class="btn"><svg class="i"><use href="#plus"/></svg>Add cluster</div>
+    <div class="grow"></div>
+    <div class="health"><i class="dot"></i>Green <span>28 of 28 shards · 3 nodes</span></div>
+    <div class="btn"><svg class="i"><use href="#refresh"/></svg>5s<svg class="i"><use href="#chev"/></svg></div>
+    <div class="btn ghost"><svg class="i"><use href="#info"/></svg></div>
+    <div class="btn ghost"><svg class="i"><use href="#moon"/></svg></div>
+    <div class="btn ghost"><svg class="i"><use href="#gear"/></svg></div>
+  </div>
+  <div class="tabs">
+    <div class="tab" data-t="overview"><svg class="i"><use href="#grid"/></svg>Overview</div>
+    <div class="tab" data-t="indices"><svg class="i"><use href="#list"/></svg>Indices</div>
+    <div class="tab" data-t="browser"><svg class="i"><use href="#table"/></svg>Browser</div>
+    <div class="tab" data-t="query"><svg class="i"><use href="#filter"/></svg>Structured Query<svg class="i plus"><use href="#plus"/></svg></div>
+    <div class="tab" data-t="console"><svg class="i"><use href="#term"/></svg>Any Request<svg class="i plus"><use href="#plus"/></svg></div>
+  </div>
+</template>
+
+<!-- ============ OVERVIEW ============ -->
+<div class="screen" id="overview">
+  <div class="bar">
+    <div class="field"><svg class="i"><use href="#search"/></svg>Filter indices</div>
+    <div class="btn">Sort: name<svg class="i"><use href="#chev"/></svg></div>
+    <div class="btn">Aliases<svg class="i"><use href="#chev"/></svg></div>
+    <div class="toggle"><i class="sw"></i>Hide system indices</div>
+    <div class="legend"><span><i class="sh p"></i>primary</span><span><i class="sh r"></i>replica</span><span class="count">6 of 7 indices</span></div>
+  </div>
+  <div class="gridwrap">
+    <table class="grid">
+      <colgroup><col class="node"><col><col><col><col><col><col></colgroup>
+      <tr>
+        <th></th>
+        <th><div class="idx-name">customers<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>28.1 MB</b> · 48,211 docs</div><span class="chip">sales</span></th>
+        <th><div class="idx-name">logs-2026.12.18<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>1.05 GB</b> · 1,843,211 docs</div></th>
+        <th><div class="idx-name">logs-2026.12.19<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>1.09 GB</b> · 1,920,457 docs</div></th>
+        <th><div class="idx-name">logs-2026.12.20<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>402 MB</b> · 688,102 docs</div><span class="chip">logs-today</span></th>
+        <th><div class="idx-name">orders<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>148 MB</b> · 254,310 docs</div><span class="chip">sales</span></th>
+        <th><div class="idx-name">products<svg class="i more"><use href="#more"/></svg></div><div class="idx-meta"><b>5.32 MB</b> · 9,120 docs</div></th>
+      </tr>
+      <tr class="noderow">
+        <td><div class="node"><svg class="i"><use href="#server"/></svg><div><div class="nm">es-node-1</div><div class="sub">10.0.0.11</div></div><span class="badge">MASTER</span><svg class="i more"><use href="#more"/></svg></div></td>
+        <td><div class="shards"><i class="sh p">0</i></div></td>
+        <td><div class="shards"><i class="sh p">0</i><i class="sh r">2</i></div></td>
+        <td><div class="shards"><i class="sh p">0</i><i class="sh r">2</i></div></td>
+        <td><div class="shards"><i class="sh p">0</i><i class="sh r">2</i></div></td>
+        <td><div class="shards"><i class="sh p">0</i></div></td>
+        <td><div class="shards"><i class="sh p">0</i></div></td>
+      </tr>
+      <tr class="noderow">
+        <td><div class="node"><svg class="i"><use href="#server"/></svg><div><div class="nm">es-node-2</div><div class="sub">10.0.0.12</div></div><svg class="i more"><use href="#more"/></svg></div></td>
+        <td></td>
+        <td><div class="shards"><i class="sh r">0</i><i class="sh p">1</i></div></td>
+        <td><div class="shards"><i class="sh r">0</i><i class="sh p">1</i></div></td>
+        <td><div class="shards"><i class="sh r">0</i><i class="sh p">1</i></div></td>
+        <td><div class="shards"><i class="sh r">0</i><i class="sh p">1</i></div></td>
+        <td><div class="shards"><i class="sh r">0</i></div></td>
+      </tr>
+      <tr class="noderow">
+        <td><div class="node"><svg class="i"><use href="#server"/></svg><div><div class="nm">es-node-3</div><div class="sub">10.0.0.13</div></div><svg class="i more"><use href="#more"/></svg></div></td>
+        <td><div class="shards"><i class="sh r">0</i></div></td>
+        <td><div class="shards"><i class="sh r">1</i><i class="sh p">2</i></div></td>
+        <td><div class="shards"><i class="sh r">1</i><i class="sh p">2</i></div></td>
+        <td><div class="shards"><i class="sh r">1</i><i class="sh p">2</i></div></td>
+        <td><div class="shards"><i class="sh r">1</i></div></td>
+        <td></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ INDICES ============ -->
+<div class="screen" id="indices">
+  <div class="bar">
+    <div class="field"><svg class="i"><use href="#search"/></svg>Filter indices</div>
+    <div class="toggle"><i class="sw"></i>Hide system indices</div>
+    <div class="grow"></div>
+    <span class="count">6 of 7 indices · 2.70 GB · 4,763,411 docs</span>
+    <div class="btn primary"><svg class="i"><use href="#plus"/></svg>New index</div>
+  </div>
+  <div class="card">
+    <table class="list">
+      <tr><th>Index <svg class="i"><use href="#sort"/></svg></th><th>Aliases</th><th>Created</th><th class="num">Size (primary / total)</th><th class="num">Docs</th><th class="num">Deleted</th><th class="num">Shards</th><th></th></tr>
+      <tr><td><div class="name"><i class="dot"></i>customers</div></td><td><span class="chip" style="margin:0">sales</span></td><td class="dim">14 Dec 2026</td><td class="num">28.1 MB / 56.3 MB<div class="sizebar"><i style="width:3%"></i></div></td><td class="num">48,211</td><td class="num dim">241</td><td class="num">1 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+      <tr><td><div class="name"><i class="dot"></i>logs-2026.12.18</div></td><td></td><td class="dim">10 Dec 2026</td><td class="num">1.05 GB / 2.10 GB<div class="sizebar"><i style="width:96%"></i></div></td><td class="num">1,843,211</td><td class="num dim">9,216</td><td class="num">3 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+      <tr><td><div class="name"><i class="dot"></i>logs-2026.12.19</div></td><td></td><td class="dim">11 Dec 2026</td><td class="num">1.09 GB / 2.19 GB<div class="sizebar"><i style="width:100%"></i></div></td><td class="num">1,920,457</td><td class="num dim">9,602</td><td class="num">3 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+      <tr><td><div class="name"><i class="dot"></i>logs-2026.12.20</div></td><td><span class="chip" style="margin:0">logs-today</span></td><td class="dim">12 Dec 2026</td><td class="num">402 MB / 803 MB<div class="sizebar"><i style="width:37%"></i></div></td><td class="num">688,102</td><td class="num dim">3,440</td><td class="num">3 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+      <tr><td><div class="name"><i class="dot"></i>orders</div></td><td><span class="chip" style="margin:0">sales</span></td><td class="dim">13 Dec 2026</td><td class="num">148 MB / 297 MB<div class="sizebar"><i style="width:14%"></i></div></td><td class="num">254,310</td><td class="num dim">1,271</td><td class="num">2 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+      <tr><td><div class="name"><i class="dot"></i>products</div></td><td></td><td class="dim">15 Dec 2026</td><td class="num">5.32 MB / 10.6 MB<div class="sizebar"><i style="width:1%"></i></div></td><td class="num">9,120</td><td class="num dim">45</td><td class="num">1 × 2</td><td class="actions"><svg class="i"><use href="#more"/></svg></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ CONSOLE ============ -->
+<div class="screen" id="console">
+  <div class="console">
+    <div class="pane">
+      <div class="reqline">
+        <div class="method">POST<svg class="i"><use href="#chev"/></svg></div>
+        <div class="path mono"><span class="host">/</span>orders/_search</div>
+        <div class="btn primary"><svg class="i"><use href="#play"/></svg>Send<span class="kbd">⌘↵</span></div>
+      </div>
+      <div class="editor mono">
+        <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12</div>
+<div class="code"><span class="p">{</span>
+  <span class="k">"query"</span><span class="p">: {</span>
+    <span class="k">"bool"</span><span class="p">: {</span>
+      <span class="k">"filter"</span><span class="p">: [</span>
+        <span class="p">{</span> <span class="k">"term"</span><span class="p">: {</span> <span class="k">"status"</span><span class="p">:</span> <span class="s">"shipped"</span> <span class="p">} },</span>
+        <span class="p">{</span> <span class="k">"range"</span><span class="p">: {</span> <span class="k">"total"</span><span class="p">: {</span> <span class="k">"gte"</span><span class="p">:</span> <span class="n">400</span> <span class="p">} } }</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">},</span>
+  <span class="k">"sort"</span><span class="p">: [{</span> <span class="k">"total"</span><span class="p">:</span> <span class="s">"desc"</span> <span class="p">}],</span>
+  <span class="k">"size"</span><span class="p">:</span> <span class="n">20</span>
+<span class="p">}</span></div>
+      </div>
+      <div class="edfoot"><span class="ok"><svg class="i"><use href="#check"/></svg>Valid JSON</span><span class="grow"></span><div class="btn sm">Format</div><div class="btn sm"><svg class="i"><use href="#star"/></svg>Save</div><div class="btn sm">Copy as curl</div></div>
+      <div class="subtabs"><div class="subtab on"><svg class="i"><use href="#clock"/></svg>History</div><div class="subtab"><svg class="i"><use href="#star"/></svg>Saved</div><div class="subtab">Transform</div><div class="subtab">Repeat</div></div>
+      <div class="hist mono">
+        <div class="hrow"><span class="mb post">POST</span>orders/_search<span class="t">just now</span></div>
+        <div class="hrow"><span class="mb get">GET</span>_cat/indices?v<span class="t">2 min ago</span></div>
+        <div class="hrow"><span class="mb get">GET</span>_cluster/health<span class="t">9 min ago</span></div>
+        <div class="hrow"><span class="mb post">POST</span>logs-2026.12.20/_count<span class="t">yesterday</span></div>
+      </div>
+    </div>
+    <div class="pane">
+      <div class="reshead">
+        <span class="status">200 OK</span>
+        <span class="stat"><b>4 ms</b> · <b>3</b> hits · 612 B</span>
+        <span class="grow"></span>
+        <div class="seg"><span class="on">JSON</span><span>Table</span><span>Raw</span></div>
+        <div class="btn sm"><svg class="i"><use href="#search"/></svg>Find</div>
+        <div class="btn sm"><svg class="i"><use href="#copy"/></svg>Copy</div>
+        <div class="btn sm"><svg class="i"><use href="#down"/></svg>Download</div>
+      </div>
+      <div class="resbody mono">
+        <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23<br>24<br>25<br>26<br>27<br>28</div>
+<div class="code"><span class="p">{</span>
+  <span class="k">"took"</span><span class="p">:</span> <span class="n">4</span><span class="p">,</span>
+  <span class="k">"timed_out"</span><span class="p">:</span> <span class="b">false</span><span class="p">,</span>
+  <span class="k">"hits"</span><span class="p">: {</span>
+    <span class="k">"total"</span><span class="p">: {</span> <span class="k">"value"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span> <span class="k">"relation"</span><span class="p">:</span> <span class="s">"eq"</span> <span class="p">},</span>
+    <span class="k">"hits"</span><span class="p">: [</span>
+      <span class="p">{</span>
+        <span class="k">"_index"</span><span class="p">:</span> <span class="s">"orders"</span><span class="p">,</span>
+        <span class="k">"_id"</span><span class="p">:</span> <span class="s">"1003"</span><span class="p">,</span>
+        <span class="k">"_source"</span><span class="p">: {</span>
+          <span class="k">"order_id"</span><span class="p">:</span> <span class="n">1003</span><span class="p">,</span>
+          <span class="k">"customer"</span><span class="p">:</span> <span class="s">"Anan"</span><span class="p">,</span>
+          <span class="k">"total"</span><span class="p">:</span> <span class="n">2210</span><span class="p">,</span>
+          <span class="k">"status"</span><span class="p">:</span> <span class="s">"shipped"</span>
+        <span class="p">}</span>
+      <span class="p">},</span>
+      <span class="p">{</span>
+        <span class="k">"_index"</span><span class="p">:</span> <span class="s">"orders"</span><span class="p">,</span>
+        <span class="k">"_id"</span><span class="p">:</span> <span class="s">"1001"</span><span class="p">,</span>
+        <span class="k">"_source"</span><span class="p">: {</span>
+          <span class="k">"order_id"</span><span class="p">:</span> <span class="n">1001</span><span class="p">,</span>
+          <span class="k">"customer"</span><span class="p">:</span> <span class="s">"Somchai"</span><span class="p">,</span>
+          <span class="k">"total"</span><span class="p">:</span> <span class="n">1290.5</span><span class="p">,</span>
+          <span class="k">"status"</span><span class="p">:</span> <span class="s">"shipped"</span>
+        <span class="p">}</span>
+      <span class="p">},</span>
+      <span class="fold">▸ { "_index": "orders", "_id": "1002", … }</span>
+    <span class="p">]</span>
+  <span class="p">}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var q = new URLSearchParams(location.search);
+  var s = q.get("s") || "overview";
+  if (q.get("theme") === "dark") document.documentElement.dataset.theme = "dark";
+  document.querySelectorAll(".screen").forEach(function (el) {
+    el.prepend(document.getElementById("chrome").content.cloneNode(true));
+    var t = el.querySelector('.tab[data-t="' + el.id + '"]');
+    if (t) t.classList.add("on");
+  });
+  document.getElementById(s).classList.add("on");
+</script>
+</body>
+</html>
