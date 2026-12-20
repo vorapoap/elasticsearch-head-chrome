@@ -85,7 +85,6 @@ i18n.setKeys({
 	"Header.Theme": "Light or dark",
 	"Header.TextSmaller": "Smaller text: fit more on the screen",
 	"Header.TextLarger": "Larger text",
-	"Header.TextReset": "Back to 100%",
     "Header.ServerListAdd": "+",
 	"Header.ServerListRemove": "-",
 	"Nav.AnyRequest": "Any Request",

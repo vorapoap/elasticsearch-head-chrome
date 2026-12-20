@@ -918,6 +918,8 @@ html[data-theme="dark"] .uiConnectCard-submit {
     overflow: hidden;
 }
 .uiTextSize BUTTON {
+    user-select: none;
+    min-width: 32px;
     border: 0;
     background: var(--panel);
     color: var(--muted);
@@ -933,16 +935,8 @@ html[data-theme="dark"] .uiConnectCard-submit {
     font-size: calc(11px * var(--fs));
 }
 .uiTextSize-larger {
+    border-left: 1px solid var(--line) !important;
     font-size: calc(16px * var(--fs));
-}
-.uiTextSize BUTTON.uiTextSize-value {
-    min-width: 46px;
-    padding: 0 4px;
-    font-size: calc(12px * var(--fs));
-    font-weight: 550;
-    font-variant-numeric: tabular-nums;
-    border-left: 1px solid var(--line);
-    border-right: 1px solid var(--line);
 }
 
 /* ---------- header at large text sizes or in a narrow window ---------- */

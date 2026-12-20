@@ -42,7 +42,7 @@ async def main():
             url = app_url(eid, f"base_uri=http://{HOST}/")
             await pg.goto(url)
             await pg.wait_for_timeout(2500)
-            label = lambda: pg.locator(".uiTextSize-value").inner_text()
+            label = lambda: pg.evaluate("document.documentElement.getAttribute('data-zoom') + '%'")
             zoom = lambda: pg.evaluate("document.documentElement.style.getPropertyValue('--fs')")
 
             checks["starts at 100%"] = await label() == "100%" and await zoom() == "1"
@@ -79,8 +79,11 @@ async def main():
                 await pg.locator(".uiTextSize-larger").click()
             checks["stops at 150%"] = await label() == "150%"
             await pg.screenshot(path=str(SCREENSHOTS / "size-150.png"))
-            await pg.locator(".uiTextSize-value").click()
-            checks["clicking the number goes back to 100%"] = await label() == "100%" and await zoom() == "1"
+            for _ in range(3):
+                await pg.locator(".uiTextSize-smaller").click()
+            checks["three steps down from 150% is 100%"] = await label() == "100%" and await zoom() == "1"
+            checks["tooltip tells the current size"] = "(100%)" in (await pg.locator(".uiTextSize-smaller").get_attribute("title"))
+            checks["only the two A buttons"] = await pg.locator(".uiTextSize BUTTON").count() == 2
 
             theme = lambda: pg.evaluate("document.documentElement.getAttribute('data-theme')")
             checks["starts light"] = await theme() == "light"

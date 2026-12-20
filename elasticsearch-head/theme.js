@@ -40,10 +40,9 @@
             return next;
         },
         size: size,
-        // step is -1 (smaller), +1 (larger) or 0 (back to 100%); returns the new size
+        // step is -1 (smaller) or +1 (larger); returns the new size
         resize: function (step) {
-            var i = SIZES.indexOf(size()) + step;
-            var next = step === 0 ? 100 : SIZES[Math.max(0, Math.min(SIZES.length - 1, i))];
+            var next = SIZES[Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(size()) + step))];
             write("meh-zoom", String(next));
             applySize(next);
             return next;

@@ -5342,6 +5342,13 @@
             this.statEl.text(i18n.text("Header.ClusterNotConnected")).css("background", "grey").attr("data-health", "none");
             this._clusterState.refresh();
         },
+        _textSize_handler: function (ev) {
+            var button = $(ev.target).closest("BUTTON");
+            var size = MehTheme.resize(button.hasClass("uiTextSize-smaller") ? -1 : 1);
+            var box = button.closest(".uiTextSize");
+            box.find(".uiTextSize-smaller").attr("title", i18n.text("Header.TextSmaller") + " (" + size + "%)");
+            box.find(".uiTextSize-larger").attr("title", i18n.text("Header.TextLarger") + " (" + size + "%)");
+        },
         _main_template: function () {
             return {
                 tag: "DIV",
@@ -5354,7 +5361,8 @@
                         tag: "SPAN",
                         cls: "pull-right",
                         children: [
-                            // text size: smaller shows more on the screen (theme.js)
+                            // text size: smaller shows more on the screen (theme.js).
+                            // The tooltips carry the current size; there is no number on show.
                             {
                                 tag: "SPAN",
                                 cls: "uiTextSize",
@@ -5364,30 +5372,16 @@
                                         type: "button",
                                         cls: "uiTextSize-smaller",
                                         text: "A",
-                                        title: i18n.text("Header.TextSmaller"),
-                                        onclick: function (ev) {
-                                            $(ev.target).closest(".uiTextSize").find(".uiTextSize-value").text(MehTheme.resize(-1) + "%");
-                                        },
-                                    },
-                                    {
-                                        tag: "BUTTON",
-                                        type: "button",
-                                        cls: "uiTextSize-value",
-                                        text: MehTheme.size() + "%",
-                                        title: i18n.text("Header.TextReset"),
-                                        onclick: function (ev) {
-                                            $(ev.target).text(MehTheme.resize(0) + "%");
-                                        },
+                                        title: i18n.text("Header.TextSmaller") + " (" + MehTheme.size() + "%)",
+                                        onclick: this._textSize_handler,
                                     },
                                     {
                                         tag: "BUTTON",
                                         type: "button",
                                         cls: "uiTextSize-larger",
                                         text: "A",
-                                        title: i18n.text("Header.TextLarger"),
-                                        onclick: function (ev) {
-                                            $(ev.target).closest(".uiTextSize").find(".uiTextSize-value").text(MehTheme.resize(1) + "%");
-                                        },
+                                        title: i18n.text("Header.TextLarger") + " (" + MehTheme.size() + "%)",
+                                        onclick: this._textSize_handler,
                                     },
                                 ],
                             },
