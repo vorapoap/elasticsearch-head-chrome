@@ -851,3 +851,80 @@ SPAN.uiJsonPretty-boolean {
     display: flex;
     flex-direction: column;
 }
+
+/* Connect form shown when the cluster cannot be reached or needs a login */
+.uiConnectCard {
+    box-sizing: border-box;
+    width: 420px;
+    max-width: calc(100% - 40px);
+    margin: 48px auto;
+    padding: 24px 28px;
+    background: #fff;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, 0.08);
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+}
+.uiConnectCard H2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+.uiConnectCard-detail {
+    margin: 0 0 16px;
+    color: #475467;
+    line-height: 1.45;
+}
+.uiConnectCard LABEL {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: bold;
+    font-size: 12px;
+    color: #344054;
+}
+.uiConnectCard INPUT {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-weight: normal;
+    border: 1px solid #98a2b3;
+    border-radius: 4px;
+}
+.uiConnectCard INPUT:focus {
+    outline: 2px solid #3a80cf;
+    outline-offset: 0;
+    border-color: #3a80cf;
+}
+.uiConnectCard-error {
+    margin: 0 0 10px;
+    color: #b42318;
+}
+.uiConnectCard-error:empty {
+    display: none;
+}
+.uiConnectCard-submit {
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    background: #3a80cf;
+    border: 1px solid #2f6cb3;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.uiConnectCard-submit:hover {
+    background: #2f6cb3;
+}
+.uiConnectCard-note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #667085;
+}
+/* While the connect form is up, the tab under it has nothing to show */
+.uiApp-body:has(.uiConnectCard) > :not(.uiConnectCard) {
+    display: none !important;
+}

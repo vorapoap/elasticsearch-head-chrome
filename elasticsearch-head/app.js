@@ -1362,6 +1362,37 @@
         },
         init: function () {
             this.base_uri = this.config.base_uri;
+            this._probe = null;
+        },
+        // Asks the cluster once whether it lets us in, before any other request.
+        // It uses fetch with credentials "omit": a plain XHR that gets a 401 makes
+        // Chrome put up its own sign-in box (once per request), while this gets
+        // the 401 back so the app can show its own login form.
+        // Resolves to "ok", "login" (needs one), "badlogin" (ours was refused)
+        // or "unreachable", and fires "onconnectproblem" on body for the last three.
+        probe: function () {
+            if (!this._probe) {
+                var self = this;
+                var target = splitCredentials(this.base_uri);
+                var auth = target.authorization || ($.ajaxSettings.headers && $.ajaxSettings.headers.Authorization) || null;
+                this._base_clean = target.url;
+                this._probe = fetch(target.url, { credentials: "omit", headers: auth ? { Authorization: auth } : {} })
+                    .then(
+                        function (r) {
+                            return r.status === 401 ? (auth ? "badlogin" : "login") : "ok";
+                        },
+                        function () {
+                            return "unreachable";
+                        }
+                    )
+                    .then(function (state) {
+                        if (state !== "ok") {
+                            $("body").trigger("onconnectproblem", [{ state: state, base_uri: self.base_uri, display: target.display }]);
+                        }
+                        return state;
+                    });
+            }
+            return this._probe;
         },
         setVersion: function (v) {
             this.version = v;
@@ -1377,6 +1408,24 @@
             return true;
         },
         request: function (params) {
+            var self = this;
+            return this.probe().then(function (state) {
+                if (state !== "ok") {
+                    var url = params.url ? splitCredentials(params.url).url : null;
+                    if (!url || url.indexOf(self._base_clean) === 0) {
+                        // Do not send it. Without a login it would only bring up Chrome's
+                        // sign-in box, and an unreachable cluster cannot answer anyway.
+                        if (params.error) {
+                            var status = state === "unreachable" ? 0 : 401;
+                            params.error({ status: status, responseText: '{"error":"' + state + '","status":' + status + "}" }, "error", state);
+                        }
+                        return;
+                    }
+                }
+                return self._send(params);
+            });
+        },
+        _send: function (params) {
             var target = splitCredentials(params.url || this.base_uri + params.path);
             params = $.extend({}, params, { url: target.url });
             if (target.authorization) {
@@ -4467,6 +4516,103 @@
             this._updateServerSelect();
             this.cluster.get("", this._node_handler);
             $("body").bind("onconnect", this._addServer_handler);
+            // unbind first: every reconnect builds a new ClusterConnect on the same body
+            $("body").unbind("onconnectproblem").bind("onconnectproblem", this._connectProblem_handler);
+        },
+
+        // The cluster did not let us in (see services.Cluster.probe). Say why in
+        // the status line and put a connect form on the page, instead of leaving
+        // a blank page.
+        _connectProblem_handler: function (event, info) {
+            var cluster_list = this.prefs.get("app-cluster_list") || {};
+            var firstRun = Object.keys(cluster_list).length === 0;
+            var parsed = null;
+            try {
+                parsed = new URL(info.base_uri);
+            } catch (e) {}
+            var address = info.display;
+            var user = parsed ? decodeURIComponent(parsed.username) : "";
+            var t = function (key, fallback) {
+                return i18n.text(key) || fallback;
+            };
+            var copy = {
+                login: {
+                    status: t("Connect.StatusLogin", "login needed"),
+                    title: t("Connect.LoginTitle", "This cluster needs a login"),
+                    detail: t("Connect.LoginDetail", "Enter the user name and password for this cluster."),
+                },
+                badlogin: {
+                    status: t("Connect.StatusLogin", "login needed"),
+                    title: t("Connect.BadLoginTitle", "User name or password not accepted"),
+                    detail: t("Connect.BadLoginDetail", "The cluster refused this login. Check both and try again."),
+                },
+                unreachable: firstRun
+                    ? {
+                          status: t("Header.ClusterNotConnected", "cluster health: not connected"),
+                          title: t("Connect.WelcomeTitle", "Add your first cluster"),
+                          detail: t(
+                              "Connect.WelcomeDetail",
+                              "Enter the address of an Elasticsearch cluster. Leave user name and password empty if it has no login."
+                          ),
+                      }
+                    : {
+                          status: t("Header.ClusterNotConnected", "cluster health: not connected"),
+                          title: t("Connect.UnreachableTitle", "Cannot reach this cluster"),
+                          detail: t("Connect.UnreachableDetail", "Nothing answered at this address. Check it, and that Elasticsearch is running."),
+                      },
+            }[info.state];
+            $(".uiHeader-status")
+                .text(copy.status)
+                .css("background", info.state === "unreachable" ? "grey" : "#b45309");
+
+            var card = $.joey({
+                tag: "FORM",
+                cls: "uiConnectCard uiConnectCard-" + info.state,
+                children: [
+                    { tag: "H2", text: copy.title },
+                    { tag: "P", cls: "uiConnectCard-detail", text: copy.detail },
+                    { tag: "LABEL", text: t("Connect.Address", "Address"), children: [{ tag: "INPUT", type: "text", name: "address", value: address, placeholder: "http://localhost:9200/" }] },
+                    { tag: "LABEL", text: t("Connect.Username", "User name"), children: [{ tag: "INPUT", type: "text", name: "username", value: user, autocomplete: "off" }] },
+                    { tag: "LABEL", text: t("Connect.Password", "Password"), children: [{ tag: "INPUT", type: "password", name: "password", autocomplete: "off" }] },
+                    { tag: "P", cls: "uiConnectCard-error" },
+                    { tag: "BUTTON", type: "submit", cls: "uiConnectCard-submit", text: t("Header.Connect", "Connect") },
+                    { tag: "P", cls: "uiConnectCard-note", text: t("Connect.Note", "Saved in this browser only.") },
+                ],
+            });
+            card.bind(
+                "submit",
+                function (ev) {
+                    ev.preventDefault();
+                    var value = $.trim(card.find("[name=address]").val());
+                    if (value && !/^https?:\/\//i.test(value)) {
+                        value = "http://" + value;
+                    }
+                    var urlObject;
+                    try {
+                        urlObject = new URL(value);
+                    } catch (e) {
+                        card.find(".uiConnectCard-error").text(t("Connect.BadAddress", "That address is not valid. Example: http://localhost:9200/"));
+                        return;
+                    }
+                    var username = card.find("[name=username]").val();
+                    var password = card.find("[name=password]").val();
+                    if (username || password) {
+                        urlObject.username = username;
+                        urlObject.password = password;
+                    }
+                    // The entry that failed is replaced by the one being tried.
+                    var list = this.prefs.get("app-cluster_list");
+                    if (list && list[info.base_uri] && info.state !== "unreachable") {
+                        delete list[info.base_uri];
+                        this.prefs.set("app-cluster_list", list);
+                    }
+                    this.el.find(".uiClusterConnect-uri").val(urlObject.toString());
+                    this._reconnect_handler();
+                }.bind(this)
+            );
+            $(".uiConnectCard").remove();
+            $(".uiApp-body").prepend(card);
+            card.find(info.state === "unreachable" ? "[name=address]" : user ? "[name=password]" : "[name=username]").focus();
         },
 
         _node_handler: function (data) {
