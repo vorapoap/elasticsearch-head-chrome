@@ -984,3 +984,7 @@ html[data-theme="dark"] .uiConnectCard-submit {
 .uiClusterConnect BUTTON {
     flex: none;
 }
+/* when space runs out the cluster list gives way long before the health chip */
+.uiHeader > .uiClusterConnect {
+    flex-shrink: 20;
+}
