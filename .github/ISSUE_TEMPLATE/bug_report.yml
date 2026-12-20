@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in Multi Elasticsearch Heads does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Never paste a password, API key or a cluster URL that contains credentials.
+        Two common fixes are on https://bizat.co/projects/multi-elasticsearch-heads/#support
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Shown on chrome://extensions (or edge://extensions).
+      placeholder: "0.4.4"
+    validations:
+      required: true
+  - type: input
+    id: es-version
+    attributes:
+      label: Elasticsearch version
+      placeholder: "8.15.0"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Chrome 143, Edge 143, Brave ..."
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Open DevTools (F12), Console tab, and paste any red errors. Remove credentials first.
+      render: text
