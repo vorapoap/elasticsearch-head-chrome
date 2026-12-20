@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <rect width="440" height="280" fill="#12183f"/>
+  <g transform="translate(164,34) scale(0.875)"><rect x="26" y="6" width="96" height="96" rx="22" fill="#AEB8FA"/><rect x="16" y="16" width="96" height="96" rx="22" fill="#6E80F2"/><rect x="6" y="26" width="96" height="96" rx="22" fill="#1C2766"/><g stroke="#5EEAB0" stroke-width="6" stroke-linecap="round"><line x1="34" y1="80" x2="68" y2="80"/><line x1="34" y1="80" x2="51" y2="50"/><line x1="68" y1="80" x2="51" y2="50"/></g><g fill="#5EEAB0"><circle cx="34" cy="80" r="10"/><circle cx="68" cy="80" r="10"/><circle cx="51" cy="50" r="10"/></g><circle cx="86" cy="106" r="17" fill="#4C61F0" stroke="#1C2766" stroke-width="4"/><circle cx="83.5" cy="103.5" r="6" fill="none" stroke="#fff" stroke-width="3.5"/><line x1="88" y1="108" x2="93.5" y2="113.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="220" y="192" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">Multi Elasticsearch Heads</text>
+  <text x="220" y="224" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" fill="#AEB8FA">Every cluster, one tab</text>
+</svg>
