@@ -83,6 +83,8 @@ i18n.setKeys({
 	"Header.RemoveCluster": "Remove this cluster from the list",
 	"Header.RemoveClusterConfirm": "Remove {0} from the list?",
 	"Header.Theme": "Light or dark",
+	"Query.AddCondition": "Add a condition",
+	"Query.RemoveCondition": "Remove this condition",
 	"Header.TextSmaller": "Smaller text: fit more on the screen",
 	"Header.TextLarger": "Larger text",
     "Header.ServerListAdd": "+",

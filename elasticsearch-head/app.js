@@ -1794,6 +1794,11 @@
         init: function (parent) {
             this._super();
             this.el = $.joey(this.button_template()).bind("click", this.click_handler);
+            // icon: "info" | "actions" shows an icon instead of the label (theme.css);
+            // the label becomes the tooltip
+            if (this.config.icon) {
+                this.el.addClass("uiButton-icon uiButton-icon-" + this.config.icon).attr("title", this.config.label);
+            }
             this.config.disabled && this.disable();
             this.attach(parent);
         },
@@ -1895,6 +1900,22 @@
                 menu: this.menu,
             });
             this.el = $.joey(this._main_template());
+            this._showValue(this.config.value);
+        },
+        // Shows the chosen item on the menu half, e.g. "5s" for the Refresh button, so
+        // the choice is visible without opening the menu. Items may carry a short "badge";
+        // without one, a millisecond value is shortened and anything else shows nothing.
+        _showValue: function (value) {
+            var item = (this._getItems() || []).filter(function (i) {
+                return i.value === value;
+            })[0];
+            var text = "";
+            if (item && item.badge) {
+                text = item.badge;
+            } else if (typeof value === "number" && value > 0) {
+                text = value < 1000 ? value + "ms" : value < 60000 ? value / 1000 + "s" : value / 60000 + "m";
+            }
+            this.menuButton.el.toggleClass("hasValue", !!text).find(".uiButton-label").text(text || "\u00a0");
         },
         remove: function () {
             this.menu.remove();
@@ -1909,6 +1930,7 @@
             this.fire("click", this, { value: this.value });
         },
         _select_handler: function (panel, event) {
+            this._showValue(event.value);
             this.fire("select", this, event);
         },
         _getItems: function () {
@@ -1929,11 +1951,13 @@
         },
         init: function (parent) {
             this.config.label = i18n.text("General.RefreshResults");
+            this.config.value = this.config.timer; // ticks the current choice in the menu
             this._super(parent);
             this.set(this.config.timer);
         },
         set: function (value) {
             this.value = value;
+            this._showValue(value);
             window.clearInterval(this._timer);
             if (this.value > 0) {
                 this._timer = window.setInterval(this._refresh_handler, this.value);
@@ -2213,11 +2237,18 @@
         _getPosition: function (jEv) {
             var right = !!$(jEv.target).parents(".pull-right").length;
             var parent = $(jEv.target).closest("BUTTON");
-            return parent
+            // A closed menu is display:none and measures 0 wide, which put right-aligned
+            // menus off the window's edge. open() keeps it invisible until it is placed.
+            this.el.css("display", "block");
+            var position = parent
                 .vOffset()
                 .addY(parent.vSize().y)
                 .addX(right ? parent.vSize().x - this.el.vOuterSize().x : 0)
                 .asOffset();
+            // and never past either side of the window
+            var max = $(window).scrollLeft() + $(window).width() - this.el.outerWidth() - 8;
+            position.left = Math.max($(window).scrollLeft() + 8, Math.min(position.left, max));
+            return position;
         },
     });
 })(this.app);
@@ -3747,6 +3778,7 @@
                 children: [
                     new ui.MenuButton({
                         label: i18n.text("NodeInfoMenu.Title"),
+                        icon: "info",
                         menu: new ui.MenuPanel({
                             items: [
                                 {
@@ -3766,6 +3798,7 @@
                     }),
                     new ui.MenuButton({
                         label: i18n.text("NodeActionsMenu.Title"),
+                        icon: "actions",
                         menu: new ui.MenuPanel({
                             items: [
                                 {
@@ -3822,6 +3855,7 @@
                 children: [
                     new ui.MenuButton({
                         label: i18n.text("IndexInfoMenu.Title"),
+                        icon: "info",
                         menu: new ui.MenuPanel({
                             items: [
                                 {
@@ -3841,6 +3875,7 @@
                     }),
                     new ui.MenuButton({
                         label: i18n.text("IndexActionsMenu.Title"),
+                        icon: "actions",
                         menu: new ui.MenuPanel({
                             items: [
                                 {
@@ -5126,11 +5161,12 @@
         _main_template: function () {
             return {
                 tag: "DIV",
+                cls: "uiFilterBrowser",
                 children: [
                     { tag: "DIV", cls: "uiFilterBrowser-filters" },
                     {
                         tag: "BUTTON",
-                        cls: "uiButton-content",
+                        cls: "uiButton-content uiFilterBrowser-search",
                         type: "button",
                         text: i18n.text("General.Search"),
                         onclick: this._search_handler,
@@ -5185,8 +5221,8 @@
                             };
                         }),
                     },
-                    { tag: "BUTTON", type: "button", text: "+", onclick: this._addFilterRow_handler },
-                    { tag: "BUTTON", type: "button", text: "-", onclick: this._removeFilterRow_handler },
+                    { tag: "BUTTON", type: "button", cls: "uiFilterBrowser-add", title: i18n.text("Query.AddCondition"), text: "+", onclick: this._addFilterRow_handler },
+                    { tag: "BUTTON", type: "button", cls: "uiFilterBrowser-remove", title: i18n.text("Query.RemoveCondition"), text: "-", onclick: this._removeFilterRow_handler },
                 ],
             };
         },

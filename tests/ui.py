@@ -95,6 +95,18 @@ async def main():
             await pg.locator(".uiThemeToggle").click()
             checks["and back to light"] = await theme() == "light"
 
+            # the Refresh menu sits at the right edge: it must open inside the window
+            await pg.locator(".uiSplitButton .uiMenuButton").click()
+            await pg.wait_for_timeout(300)
+            m = await pg.locator(".uiMenuPanel").last.bounding_box()
+            checks["Refresh menu opens inside the window"] = m is not None and m["x"] >= 0 and m["x"] + m["width"] <= 1280 and m["width"] > 100
+            checks["Refresh menu lists its four choices"] = await pg.locator(".uiMenuPanel").last.locator("li").count() == 4
+            await pg.screenshot(path=str(SCREENSHOTS / "refresh-menu.png"))
+            await pg.mouse.click(600, 700)
+            # index and node menus are icon buttons with the name as tooltip
+            first = pg.locator(".uiNodesView thead .uiButton-icon").first
+            checks["index Info is an icon with a tooltip"] = await first.get_attribute("title") == "Info" and (await first.bounding_box())["width"] < 40
+
             checks["no script errors"] = errors == []
             if errors:
                 print("errors:", errors)

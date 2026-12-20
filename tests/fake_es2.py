@@ -29,9 +29,51 @@ def resolve(target):
         for name in IDX:
             if (name==part or part in ALIAS.get(name,[]) or fnmatch.fnmatch(name,part)) and name not in out: out.append(name)
     return out
+def matches(doc, q):
+    """A small part of the query DSL, enough for the Browser and Structured Query tabs."""
+    import fnmatch
+    if not isinstance(q, dict) or not q: return True
+    kind, arg = next(iter(q.items()))
+    def values(field): return [str(v).lower() for k, v in doc.items() if field in ("_all", "*", None) or k == field]
+    def one(spec, *keys):  # {"field": "x"} or {"field": {"query"/"value": "x"}}
+        field, v = next(iter(spec.items()))
+        if isinstance(v, dict): v = next((v[k] for k in keys if k in v), "")
+        return field, str(v).lower()
+    if kind == "match_all": return True
+    if kind == "bool":
+        as_list = lambda x: x if isinstance(x, list) else [x] if x else []
+        must, should, must_not = (as_list(arg.get(k)) for k in ("must", "should", "must_not"))
+        must = must + as_list(arg.get("filter"))
+        return all(matches(doc, c) for c in must) and not any(matches(doc, c) for c in must_not) and (not should or bool(must) or any(matches(doc, c) for c in should))
+    if kind in ("term", "match", "match_phrase"):
+        field, v = one(arg, "query", "value")
+        return any(v == x or v in x.split() for x in values(field))
+    if kind in ("prefix", "match_phrase_prefix"):
+        field, v = one(arg, "value", "query")
+        return any(x.startswith(v) for x in values(field))
+    if kind == "wildcard":
+        field, v = one(arg, "value", "wildcard")
+        return any(fnmatch.fnmatch(x, v) for x in values(field))
+    if kind == "fuzzy":
+        field, v = one(arg, "value")
+        return any(v in x for x in values(field))
+    if kind == "query_string":
+        v = str(arg.get("query", "")).lower().strip("*")
+        return any(v in x for x in values(arg.get("default_field")))
+    if kind == "range":
+        field, limits = next(iter(arg.items()))
+        if field not in doc: return False
+        x = doc[field]
+        def cmp(limit):
+            try: return (float(x) > float(limit)) - (float(x) < float(limit))
+            except (TypeError, ValueError): return (str(x) > str(limit)) - (str(x) < str(limit))
+        return all(test(cmp(limits[k])) for k, test in (("gt", lambda c: c > 0), ("gte", lambda c: c >= 0), ("lt", lambda c: c < 0), ("lte", lambda c: c <= 0), ("from", lambda c: c >= 0), ("to", lambda c: c <= 0)) if limits.get(k) is not None)
+    if kind == "exists": return arg.get("field") in doc
+    if kind == "missing": return arg.get("field") not in doc
+    return True
 def search(target, body):
     names=sorted(resolve(target), key=lambda n:(n.startswith("."), n.startswith("logs"), n!="orders", n))  # business data first
-    hits=[{"_index":n,"_id":str(1001+i),"_score":1.0,"_source":doc} for n in names for i,doc in enumerate(DOCS[n])]
+    hits=[{"_index":n,"_id":str(1001+i),"_score":1.0,"_source":doc} for n in names for i,doc in enumerate(DOCS[n]) if matches(doc, body.get("query"))]
     start=int(body.get("from",0) or 0); size=int(body.get("size",10) if body.get("size") is not None else 10)
     return {"took":4,"timed_out":False,"_shards":{"total":len(names),"successful":len(names),"skipped":0,"failed":0},"hits":{"total":{"value":len(hits),"relation":"eq"},"max_score":1.0,"hits":hits[start:start+size]}}
 def routing():

@@ -405,9 +405,16 @@ html[data-theme="dark"] .uiThemeToggle::before {
 .uiSplitButton .uiButton:last-child .uiButton-content {
     border-radius: 0 8px 8px 0;
 }
+/* the menu half shows only its arrow until a value is chosen (SplitButton._showValue) */
 .uiSplitButton .uiMenuButton .uiButton-label {
-    padding: 0;
+    padding: 0 2px;
+}
+.uiSplitButton .uiMenuButton:not(.hasValue) .uiButton-label {
     font-size: 0;
+}
+.uiSplitButton .uiMenuButton.hasValue .uiButton-label {
+    color: var(--accent-text);
+    padding-left: 6px;
 }
 .uiSplitButton .uiMenuButton .uiButton-label::after {
     font-size: calc(13.5px * var(--fs));
@@ -981,4 +988,165 @@ html[data-theme="dark"] .uiConnectCard-submit {
 /* when space runs out the cluster list gives way long before the health chip */
 .uiHeader > .uiClusterConnect {
     flex-shrink: 20;
+}
+
+/* ---------- icon buttons (Button config icon: "info" | "actions") ----------
+   Used for the Info and Actions menus on every index and node: the label is
+   the tooltip, so the columns can be narrower. */
+.uiButton.uiButton-icon .uiButton-content {
+    padding: 0;
+    width: calc(26px * var(--fs));
+    height: calc(24px * var(--fs));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+}
+.uiButton.uiButton-icon:hover .uiButton-content {
+    color: var(--text);
+}
+.uiButton.uiButton-icon .uiButton-label {
+    padding: 0;
+    font-size: 0;
+}
+.uiButton.uiButton-icon .uiButton-label::after {
+    content: none;
+}
+.uiButton.uiButton-icon .uiButton-label::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    font-size: calc(14px * var(--fs));
+}
+.uiButton-icon-info .uiButton-label::before {
+    content: "\f129";
+}
+.uiButton-icon-actions .uiButton-label::before {
+    content: "\f013";
+}
+/* index name and its two buttons share one line */
+.uiNodesView TH .uiNodesView-controls {
+    margin-top: 2px;
+}
+
+/* both halves of a split button (Refresh + its menu) are the same height */
+.uiSplitButton {
+    display: inline-flex;
+    align-items: stretch;
+}
+.uiSplitButton .uiButton {
+    display: flex;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+.uiSplitButton .uiButton .uiButton-content {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* the chosen item of a select menu */
+.uiSelectMenuPanel .uiMenuPanel-item.selected .uiMenuPanel-label {
+    color: var(--accent-text);
+    font-weight: 650;
+}
+
+/* ---------- Structured Query ---------- */
+.uiStructuredQuery {
+    padding: 16px;
+}
+.uiStructuredQuery > .uiIndexSelector,
+.uiStructuredQuery-body {
+    max-width: 980px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+}
+.uiStructuredQuery > .uiIndexSelector {
+    border-radius: 10px 10px 0 0;
+    border-bottom: 0;
+    color: var(--muted);
+}
+.uiStructuredQuery-body {
+    border-radius: 0 0 10px 10px;
+    padding-top: 4px;
+}
+.uiStructuredQuery SELECT,
+.uiStructuredQuery INPUT[type="text"] {
+    height: calc(34px * var(--fs));
+    min-height: 28px;
+    border-radius: 8px;
+    margin: 0 4px;
+}
+.uiFilterBrowser-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 0;
+}
+.uiFilterBrowser-row * {
+    margin: 0;
+}
+.uiFilterBrowser-row BUTTON {
+    position: static;
+    height: auto;
+}
+.uiApp-body BUTTON.uiFilterBrowser-add:not(.uiButton),
+.uiApp-body BUTTON.uiFilterBrowser-remove:not(.uiButton) {
+    width: calc(30px * var(--fs));
+    height: calc(30px * var(--fs));
+    min-width: 26px;
+    min-height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    color: var(--muted);
+}
+.uiFilterBrowser-add::before,
+.uiFilterBrowser-remove::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    font-size: calc(12px * var(--fs));
+}
+.uiFilterBrowser-add::before {
+    content: "\f067";
+}
+.uiFilterBrowser-remove::before {
+    content: "\f068";
+}
+.uiFilterBrowser-filters {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+}
+.uiFilterBrowser LABEL {
+    margin-left: 14px;
+    color: var(--muted);
+}
+.uiFilterBrowser LABEL.uiButton-label {
+    padding: 0;
+}
+.uiApp-body BUTTON.uiFilterBrowser-search:not(.uiButton) {
+    min-height: calc(34px * var(--fs));
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.uiApp-body BUTTON.uiFilterBrowser-search:not(.uiButton):hover {
+    background: var(--accent-hover);
+}
+html[data-theme="dark"] .uiApp-body BUTTON.uiFilterBrowser-search:not(.uiButton) {
+    color: #0d1520;
+}
+.uiFilterBrowser-search::before {
+    font-family: FontAwesome;
+    font-weight: normal;
+    content: "\f002";
+    margin-right: 7px;
+}
+.uiStructuredQuery-src,
+.uiStructuredQuery-out {
+    margin-top: 14px;
 }
