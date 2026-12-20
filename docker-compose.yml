@@ -1,0 +1,25 @@
+# A real Elasticsearch with security ON, for tests/run.py --es localhost:9200.
+#   docker compose up -d      (first start takes ~30s)
+#   docker compose down -v    (stop and drop the data)
+# Login: elastic / changeme. HTTP only (no TLS), so the extension can use http://.
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.5
+    container_name: meh-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - ELASTIC_PASSWORD=changeme
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - meh-es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:changeme http://localhost:9200/_cluster/health | grep -q '\"status\"'"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  meh-es-data:
