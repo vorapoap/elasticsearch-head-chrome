@@ -1330,6 +1330,32 @@
             });
     }
 
+    // A cluster URL may carry credentials (http://user:pass@host:9200/).
+    // Browsers refuse to send them from the URL, so strip them out and
+    // return them as a Basic Authorization header instead. UTF-8 safe.
+    function splitCredentials(url) {
+        var parsed;
+        try {
+            parsed = new URL(url);
+        } catch (e) {
+            return { url: url, display: url, authorization: null };
+        }
+        if (!parsed.username && !parsed.password) {
+            return { url: url, display: url, authorization: null };
+        }
+        var user = decodeURIComponent(parsed.username);
+        var pass = decodeURIComponent(parsed.password);
+        var bytes = new TextEncoder().encode(user + ":" + pass);
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        parsed.username = "";
+        parsed.password = "";
+        var clean = parsed.toString();
+        return { url: clean, display: clean, authorization: "Basic " + window.btoa(binary) };
+    }
+
     services.Cluster = ux.Class.extend({
         defaults: {
             base_uri: null,
@@ -1351,11 +1377,16 @@
             return true;
         },
         request: function (params) {
-            $("body").data("requesting", this.base_uri + params.path);
+            var target = splitCredentials(params.url || this.base_uri + params.path);
+            params = $.extend({}, params, { url: target.url });
+            if (target.authorization) {
+                params.headers = $.extend({}, params.headers, { Authorization: target.authorization });
+            }
+            $("body").data("requesting", target.display);
             return $.ajax(
                 $.extend(
                     {
-                        url: this.base_uri + params.path,
+                        url: target.url,
                         contentType: "application/json",
                         dataType: "json",
                         error: function (xhr, type, message) {

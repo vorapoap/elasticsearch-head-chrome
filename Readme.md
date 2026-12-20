@@ -1,5 +1,7 @@
 # Multi Elasticsearch Head
 
+Homepage, install and support: https://bizat.co/projects/multi-elasticsearch-heads/?utm_source=github&utm_medium=readme&utm_campaign=multi-elasticsearch-heads
+
 This is a major improvement over Elasticsearch Head extension.
 * Add dropdown for multiple Elasticsearch Head end-points
 * More minimal look
