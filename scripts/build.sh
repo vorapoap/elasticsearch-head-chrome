@@ -16,7 +16,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 node --check elasticsearch-head/app.js
 
-# Everything except tests, store art, build tooling, output, docs and dotfiles.
+# Everything except tests, store art, mockups, build tooling, output, docs and dotfiles.
 rsync -a \
   --exclude='.*' \
   --exclude='/tests/' \
@@ -24,6 +24,7 @@ rsync -a \
   --exclude='/scripts/' \
   --exclude='/dist/' \
   --exclude='/doc/' \
+  --exclude='/mockups/' \
   --exclude='/docs/' \
   --exclude='*.md' \
   --exclude='/docker-compose.yml' \
