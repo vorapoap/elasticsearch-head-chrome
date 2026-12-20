@@ -34,6 +34,8 @@
     --json-boolean: #8b3fc4;
     --json-null: #c5352b;
     --selected: #2563c9;
+    /* text size, set by theme.js from the A- / A+ buttons: 0.7 to 1.5 */
+    --fs: 1;
     color-scheme: light;
 }
 html[data-theme="dark"] {
@@ -76,14 +78,14 @@ BODY {
     color: var(--text);
 }
 BODY {
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font: calc(14px * var(--fs)) / 1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 BUTTON,
 SELECT,
 INPUT,
 TEXTAREA {
     font-family: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs));
     color: var(--text);
 }
 INPUT[type="text"],
@@ -98,7 +100,7 @@ SELECT {
 }
 TEXTAREA {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
     line-height: 1.5;
 }
 INPUT:focus,
@@ -111,7 +113,7 @@ A {
     color: var(--accent-text);
 }
 H2 {
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
 }
 
 /* ---------- header ---------- */
@@ -135,7 +137,7 @@ H2 {
     margin: 0;
     padding: 0 8px 0 0;
     font-family: inherit;
-    font-size: 15px;
+    font-size: calc(15px * var(--fs));
     font-weight: 650;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -160,7 +162,7 @@ H2 {
     margin: 0;
     padding: 0 10px;
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs));
     font-weight: 550;
 }
 .uiClusterConnect BUTTON {
@@ -172,7 +174,7 @@ H2 {
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     background: var(--panel);
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs));
     font-weight: 550;
     white-space: nowrap;
     cursor: pointer;
@@ -185,7 +187,7 @@ H2 {
     font-family: FontAwesome;
     font-weight: normal;
     content: "\f067";
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
 }
 /* the remove button shows an icon; its "-" label stays for screen readers */
 .uiClusterConnect BUTTON.uiClusterConnect-remove {
@@ -198,7 +200,7 @@ H2 {
 .uiClusterConnect-remove::before {
     font-family: FontAwesome;
     content: "\f014";
-    font-size: 15px;
+    font-size: calc(15px * var(--fs));
 }
 .uiHeader-status {
     order: 2;
@@ -212,7 +214,7 @@ H2 {
     box-sizing: border-box;
     padding: 0 12px;
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs));
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -266,7 +268,7 @@ H2 {
 .uiThemeToggle::before {
     font-family: FontAwesome;
     content: "\f186";
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
 }
 html[data-theme="dark"] .uiThemeToggle::before {
     content: "\f185";
@@ -306,7 +308,7 @@ html[data-theme="dark"] .uiThemeToggle::before {
 .uiApp-headerMenuItem::before {
     font-family: FontAwesome;
     font-weight: normal;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs));
     width: 16px;
     text-align: center;
     content: "\f120";
@@ -333,7 +335,7 @@ html[data-theme="dark"] .uiThemeToggle::before {
 }
 .uiApp-headerMenuItem A::before {
     font-family: FontAwesome;
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
 }
 .uiApp-headerNewMenuItem::before {
     content: "\f067";
@@ -366,7 +368,7 @@ html[data-theme="dark"] .uiThemeToggle::before {
     background: var(--panel);
     color: var(--text);
     font-weight: 550;
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs));
 }
 .uiButton:hover .uiButton-content,
 .uiButton.active .uiButton-content,
@@ -408,14 +410,14 @@ html[data-theme="dark"] .uiThemeToggle::before {
     font-size: 0;
 }
 .uiSplitButton .uiMenuButton .uiButton-label::after {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--fs));
     margin: 0 4px;
 }
 .uiNodesView .uiMenuButton .uiButton-content,
 .uiNodesView-controls .uiButton-content {
     padding: 2px 2px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs));
 }
 .uiNodesView .uiMenuButton.active .uiButton-content,
 .uiNodesView .uiMenuButton:active .uiButton-content {
@@ -452,7 +454,7 @@ html[data-theme="dark"] .uiThemeToggle::before {
     border-bottom: 1px solid var(--line);
 }
 .uiToolbar H2 {
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
 }
 .uiToolbar .uiTextField INPUT {
     height: 32px;
@@ -471,7 +473,7 @@ TABLE.table TBODY.striped TR:nth-child(odd),
     border-color: var(--line);
 }
 .uiNodesView TH H3 {
-    font-size: 14px;
+    font-size: calc(14px * var(--fs));
     font-weight: 650;
 }
 .uiNodesView TH.close,
@@ -481,11 +483,11 @@ TABLE.table TBODY.striped TR:nth-child(odd),
 }
 .uiNodesView-nullReplica,
 .uiNodesView-replica {
-    height: 22px;
-    min-width: 22px;
-    line-height: 22px;
+    height: calc(22px * var(--fs));
+    min-width: calc(22px * var(--fs));
+    line-height: calc(22px * var(--fs));
     border-radius: 5px;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--fs));
     font-weight: 650;
 }
 .uiNodesView-replica.state-STARTED {
@@ -537,7 +539,7 @@ TABLE.table TBODY.striped TR:nth-child(odd),
 /* ---------- JSON ---------- */
 DIV.uiJsonPretty-object {
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
     line-height: 1.5;
 }
 .expando > SPAN.uiJsonPretty-name:before {
@@ -586,7 +588,7 @@ SPAN.uiJsonPretty-boolean {
 .uiPanel-close::before {
     font-family: FontAwesome;
     content: "\f00d";
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
 }
 .uiPanel-close:hover {
     background: var(--grey-soft);
@@ -745,7 +747,7 @@ SPAN.uiJsonPretty-boolean {
 .uiPanelForm-label {
     color: var(--muted);
     font-weight: 600;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
 }
 .shown > .uiSidebarSection-head::before {
     content: "\f107";
@@ -794,7 +796,7 @@ INPUT[type="checkbox"] {
     margin: 0;
     padding: 8px 10px;
     border: 0;
-    font: 13px/20px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font: calc(13px * var(--fs)) / calc(20px * var(--fs)) ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     letter-spacing: 0;
     tab-size: 2;
     white-space: pre;
@@ -834,7 +836,7 @@ INPUT[type="checkbox"] {
     position: relative;
     width: 100%;
     max-width: none;
-    height: 340px;
+    height: calc(340px * var(--fs));
     min-height: 120px;
     border-radius: 0;
     background: transparent;
@@ -866,7 +868,7 @@ INPUT[type="checkbox"] {
 .uiAnyRequest-jsonErr {
     clear: both;
     padding-top: 6px;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
 }
 .uiAnyRequest-jsonErr.ok {
     color: var(--green);
@@ -897,11 +899,88 @@ INPUT[type="checkbox"] {
     font-family: FontAwesome;
     font-weight: normal;
     content: "\f04b";
-    font-size: 10px;
+    font-size: calc(10px * var(--fs));
     margin-right: 7px;
 }
 /* the dark accent is light, so text on it is dark */
 html[data-theme="dark"] .uiApp-body BUTTON.uiAnyRequest-send:not(.uiButton),
 html[data-theme="dark"] .uiConnectCard-submit {
     color: #0d1520;
+}
+
+/* ---------- text size control (theme.js) ---------- */
+.uiTextSize {
+    display: inline-flex;
+    align-items: stretch;
+    height: 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.uiTextSize BUTTON {
+    border: 0;
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 650;
+    padding: 0 9px;
+}
+.uiTextSize BUTTON:hover {
+    background: var(--grey-soft);
+    color: var(--text);
+}
+.uiTextSize-smaller {
+    font-size: calc(11px * var(--fs));
+}
+.uiTextSize-larger {
+    font-size: calc(16px * var(--fs));
+}
+.uiTextSize BUTTON.uiTextSize-value {
+    min-width: 46px;
+    padding: 0 4px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+}
+
+/* ---------- header at large text sizes or in a narrow window ---------- */
+.uiHeader > * {
+    flex: none;
+}
+.uiHeader > .uiClusterConnect {
+    flex: 0 1 auto;
+}
+.uiClusterSelector-select {
+    flex: 0 1 auto;
+    min-width: 90px;
+}
+.uiClusterSelector-select SELECT {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+.uiHeader > .uiHeader-status {
+    flex: 0 1 auto;
+    display: block;
+    line-height: 34px;
+    min-width: 60px;
+}
+.uiHeader-status::before {
+    display: inline-block;
+    margin-right: 8px;
+}
+
+/* shard squares scale with the text; line-height is the box minus its 1px borders */
+.uiNodesView-nullReplica,
+.uiNodesView-replica,
+.uiNodesView-replica.primary {
+    width: calc(22px * var(--fs));
+    height: calc(22px * var(--fs));
+    min-width: 0;
+    line-height: calc(22px * var(--fs) - 2px);
+}
+.uiClusterConnect BUTTON {
+    flex: none;
 }

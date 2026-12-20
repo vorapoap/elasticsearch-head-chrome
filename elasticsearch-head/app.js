@@ -5354,17 +5354,50 @@
                         tag: "SPAN",
                         cls: "pull-right",
                         children: [
+                            // text size: smaller shows more on the screen (theme.js)
+                            {
+                                tag: "SPAN",
+                                cls: "uiTextSize",
+                                children: [
+                                    {
+                                        tag: "BUTTON",
+                                        type: "button",
+                                        cls: "uiTextSize-smaller",
+                                        text: "A",
+                                        title: i18n.text("Header.TextSmaller"),
+                                        onclick: function (ev) {
+                                            $(ev.target).closest(".uiTextSize").find(".uiTextSize-value").text(MehTheme.resize(-1) + "%");
+                                        },
+                                    },
+                                    {
+                                        tag: "BUTTON",
+                                        type: "button",
+                                        cls: "uiTextSize-value",
+                                        text: MehTheme.size() + "%",
+                                        title: i18n.text("Header.TextReset"),
+                                        onclick: function (ev) {
+                                            $(ev.target).text(MehTheme.resize(0) + "%");
+                                        },
+                                    },
+                                    {
+                                        tag: "BUTTON",
+                                        type: "button",
+                                        cls: "uiTextSize-larger",
+                                        text: "A",
+                                        title: i18n.text("Header.TextLarger"),
+                                        onclick: function (ev) {
+                                            $(ev.target).closest(".uiTextSize").find(".uiTextSize-value").text(MehTheme.resize(1) + "%");
+                                        },
+                                    },
+                                ],
+                            },
                             {
                                 tag: "BUTTON",
                                 type: "button",
                                 cls: "uiThemeToggle",
                                 title: i18n.text("Header.Theme") || "Light or dark",
                                 onclick: function () {
-                                    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-                                    document.documentElement.setAttribute("data-theme", next);
-                                    try {
-                                        localStorage.setItem("meh-theme", next);
-                                    } catch (e) {}
+                                    MehTheme.toggleDark();
                                 },
                             },
                             this._quickMenu,

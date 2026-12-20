@@ -52,7 +52,7 @@ Elasticsearch 5 removed the ability to run Elasticsearch Head as a plugin. A bro
 
 ## Changes
 
-* **0.5.0**: new look. A cleaner header with the cluster list, health and an "Add cluster" button, tabs with icons, larger text in the system font, and a dark mode (the moon button). Removing a cluster now asks first. New icon. The Any Request tab has a JSON editor: colours, line numbers, automatic indent and closing brackets, the line of a mistake marked as you type, a Format button, and Ctrl+Enter (Cmd+Enter on a Mac) to send.
+* **0.5.0**: new look. A cleaner header with the cluster list, health and an "Add cluster" button, tabs with icons, larger text in the system font, a dark mode (the moon button), and A- / A+ buttons that change the text size from 70% to 150%, so a smaller size fits more indices on the screen. Removing a cluster now asks first. New icon. The Any Request tab has a JSON editor: colours, line numbers, automatic indent and closing brackets, the line of a mistake marked as you type, a Format button, and Ctrl+Enter (Cmd+Enter on a Mac) to send.
 * **0.4.5**: a cluster that needs a login, refuses one, or cannot be reached now shows a connect form with the reason, instead of a blank page or the browser's own sign-in box. First run shows "Add your first cluster".
 * **0.4.4** (December 2026): user name and password in the cluster address now work. They are sent as a Basic Authorization header. Fixed a typo in the store description.
 * **0.4.3**: the previous release.
