@@ -1,0 +1,5 @@
+dist/
+.venv/
+node_modules/
+__pycache__/
+.DS_Store
