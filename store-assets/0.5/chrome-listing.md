@@ -44,6 +44,7 @@ Works in Chrome, Edge, Brave, Opera, Vivaldi and other Chromium browsers.
 | Screenshot 4 | `store_4_indices.png` |
 | Screenshot 5 | `store_5_structured_query.png` |
 | Small promo tile (440x280) | `tile_440x280.png` |
+| Marquee promo tile (1400x560) | `marquee_1400x560_light.png` |
 
 Chrome allows five screenshots, so these replace the old ones.
 

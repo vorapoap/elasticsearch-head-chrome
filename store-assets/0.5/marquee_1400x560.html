@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Multi Elasticsearch Heads marquee, 1400x560: the Chrome Web Store marquee tile, and the
+     cover on https://bizat.co/projects/multi-elasticsearch-heads/. ?dark gives the dark variant.
+     Rebuild from store-assets/0.5:
+       for v in light dark; do q=; [ $v = dark ] && q='?dark'
+         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+           --window-size=1400,560 --screenshot="$PWD/marquee_1400x560_$v.png" "file://$PWD/marquee_1400x560.html$q"
+         ffmpeg -y -loglevel error -i marquee_1400x560_$v.png -pix_fmt rgb24 -f image2 tmp.png && mv tmp.png marquee_1400x560_$v.png; done
+     The website keeps its own JPEG copies in the muninn-core repo. After a redesign, refresh them:
+       ffmpeg -y -i marquee_1400x560_$v.png -q:v 3 \
+         ../../../muninn-core/apps/landing/dist/assets/meh/multi-elasticsearch-heads-cover-$v.jpg -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; }
+  body { width: 1400px; height: 560px; overflow: hidden; position: relative; background: #faf8f4; color: #1b1d24; }
+  body.dark { background: #0f1117; color: #f3efe6; }
+  .icon { position: absolute; left: 58px; top: 64px; width: 112px; height: 112px; }
+  h1 { position: absolute; left: 56px; top: 200px; margin: 0; font: 400 60px/1.05 Georgia, "Times New Roman", serif; letter-spacing: -0.5px; }
+  .tag { position: absolute; left: 58px; top: 346px; width: 470px; margin: 0; font: 400 25px/1.36 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #5b574e; }
+  .dark .tag { color: #b9b4a8; }
+  .rule { position: absolute; left: 58px; top: 420px; width: 84px; height: 4px; background: #5EEAB0; }
+  .with { position: absolute; left: 58px; top: 452px; margin: 0; font: 500 15px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8478; }
+  .app { position: absolute; left: 640px; top: 104px; width: 860px; height: 352px; border-radius: 14px; overflow: hidden;
+    border: 1px solid #d9d1c3; background: #fff;
+    box-shadow: 0 2px 4px rgba(27,29,36,.05), 0 24px 48px -14px rgba(27,29,36,.20), 0 60px 110px -40px rgba(27,29,36,.30); }
+  .dark .app { border-color: #2a2e3a; background: #161922; box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 28px 60px -12px rgba(0,0,0,.6); }
+  .app img { display: block; width: 100%; }
+</style>
+<img class="icon" src="../../icons/meh-icon.svg" alt="">
+<h1>Multi Elasticsearch<br>Heads</h1>
+<p class="tag">Elasticsearch Head for Chrome and Edge</p>
+<div class="rule"></div>
+<p class="with">Many clusters &nbsp;·&nbsp; JSON editor &nbsp;·&nbsp; Dark mode</p>
+<div class="app"><img id="shot" src="store_1_overview.png" alt=""></div>
+<script>
+  if (location.search.indexOf("dark") >= 0) {
+    document.body.className = "dark";
+    document.getElementById("shot").src = "store_3_dark.png";
+  }
+</script>
