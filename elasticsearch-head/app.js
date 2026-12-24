@@ -1355,6 +1355,7 @@
         var clean = parsed.toString();
         return { url: clean, display: clean, authorization: "Basic " + window.btoa(binary) };
     }
+    services.splitCredentials = splitCredentials; // the Health tab asks every saved cluster
 
     services.Cluster = ux.Class.extend({
         defaults: {
@@ -1422,7 +1423,9 @@
                         return;
                     }
                 }
-                return self._send(params);
+                // A failure has gone to params.error; do not also report it as an
+                // unhandled rejection of this promise.
+                return Promise.resolve(self._send(params)).catch($.noop);
             });
         },
         _send: function (params) {
@@ -1479,42 +1482,79 @@
             this.status = null;
             this.nodeStats = null;
             this.clusterNodes = null;
+            this.failed = []; // [{path, status}] of the last refresh
         },
-        refresh: function () {
-            var self = this,
-                clusterState,
-                status,
-                nodeStats,
-                clusterNodes,
-                clusterHealth,
-                aliases,
-                indexStats;
-            function updateModel() {
-                if (clusterState && status && nodeStats && clusterNodes && clusterHealth && aliases && indexStats) {
-                    this.clusterState = clusterState;
-                    this.status = status;
-                    this.nodeStats = nodeStats;
-                    this.aliases = aliases;
-                    this.indexStats = indexStats;
-                    this.clusterNodes = clusterNodes;
-                    this.clusterHealth = clusterHealth;
-                    this.fire("data", this);
+        // Asks for everything the overview needs and fires "data" once all have
+        // answered. A request that fails (often a login without the right for one
+        // API) leaves that part empty and is listed in this.failed, so the rest is
+        // still drawn. When all of them fail it fires "failed" and keeps the old data.
+        // Only one refresh runs at a time. A call during one runs another after it,
+        // because something may just have changed; a timer passes skipIfBusy instead.
+        refresh: function (options) {
+            if (this._busy) {
+                this._again = this._again || !(options && options.skipIfBusy);
+                return;
+            }
+            this._busy = true;
+            var self = this;
+            var _cluster = this.cluster;
+            var empty = {
+                clusterState: { routing_table: { indices: {} }, metadata: { indices: {} } },
+                aliases: {},
+                indexStats: [],
+                status: { indices: {} },
+                nodeStats: { nodes: {} },
+                clusterNodes: { nodes: {} },
+                clusterHealth: {},
+            };
+            var parts = {};
+            var failed = [];
+            var waiting = Object.keys(empty).length;
+            function finish() {
+                if (--waiting) return;
+                self._busy = false;
+                if (failed.length < Object.keys(empty).length) {
+                    $.extend(self, empty, parts);
+                    self.failed = failed;
+                    self.fire("data", self);
+                } else {
+                    self.fire("failed", self);
+                }
+                if (self._again) {
+                    self._again = false;
+                    self.refresh();
                 }
             }
-            var _cluster = this.cluster;
+            function ask(part, path, onError) {
+                _cluster.request({
+                    type: "GET",
+                    path: path,
+                    timeout: 120000, // a request that never ends would block every later refresh
+                    success: function (data) {
+                        parts[part] = data;
+                        if (part === "clusterState") {
+                            data.base_uri = _cluster.base_uri;
+                            data.cluster_version = _cluster.version;
+                            $("body").trigger("onconnect", [data]);
+                        }
+                        finish();
+                    },
+                    error: function (xhr) {
+                        if (onError) return onError(xhr);
+                        failed.push({ path: path.split("?")[0], status: xhr.status });
+                        finish();
+                    },
+                });
+            }
             $(".uiHeader-status").html(i18n.text("AnyRequest.Requesting") + " " + this._hideCredentialsInURI(_cluster.base_uri));
-            _cluster.get(
-                "_cluster/state",
-                function (data) {
-                    clusterState = data;
-                    data.base_uri = _cluster.base_uri;
-                    data.cluster_version = _cluster.version;
-                    $("body").trigger("onconnect", [data]);
-                    updateModel.call(self);
-                },
-                function () {
-                    _cluster.get("_all", function (data) {
-                        clusterState = { routing_table: { indices: {} }, metadata: { indices: {} } };
+            ask("clusterState", "_cluster/state", function (stateXhr) {
+                // no right to read the cluster state: build what we can from the index list
+                _cluster.request({
+                    type: "GET",
+                    path: "_all",
+                    timeout: 120000,
+                    success: function (data) {
+                        var clusterState = { routing_table: { indices: {} }, metadata: { indices: {} } };
 
                         for (var k in data) {
                             clusterState["routing_table"]["indices"][k] = {
@@ -1538,35 +1578,21 @@
                             clusterState["metadata"]["indices"][k]["settings"] = data[k]["settings"];
                         }
 
-                        updateModel.call(self);
-                    });
-                }
-            );
-            this.cluster.get("_aliases", function (data) {
-                aliases = data;
-                updateModel.call(self);
+                        parts.clusterState = clusterState;
+                        finish();
+                    },
+                    error: function () {
+                        failed.push({ path: "_cluster/state", status: stateXhr.status });
+                        finish();
+                    },
+                });
             });
-            this.cluster.get("_cat/indices?format=json&h=health,status,index,id,shardsPrimary,shardsReplica,docsCount,docsDeleted,storeSize,creation.date.string", function (data) {
-                indexStats = data;
-                updateModel.call(self);
-            });
-
-            this.cluster.get("_stats", function (data) {
-                status = data;
-                updateModel.call(self);
-            });
-            this.cluster.get("_nodes/stats", function (data) {
-                nodeStats = data;
-                updateModel.call(self);
-            });
-            this.cluster.get("_nodes", function (data) {
-                clusterNodes = data;
-                updateModel.call(self);
-            });
-            this.cluster.get("_cluster/health", function (data) {
-                clusterHealth = data;
-                updateModel.call(self);
-            });
+            ask("aliases", "_aliases");
+            ask("indexStats", "_cat/indices?format=json&h=health,status,index,id,shardsPrimary,shardsReplica,docsCount,docsDeleted,storeSize,creation.date.string");
+            ask("status", "_stats");
+            ask("nodeStats", "_nodes/stats");
+            ask("clusterNodes", "_nodes");
+            ask("clusterHealth", "_cluster/health");
         },
         _hideCredentialsInURI: function (uri) {
             return uri.replace(/(https?:\/\/)([^:]+):([^@]+)@/g, (match, protocol, username, password) => {
@@ -1960,7 +1986,17 @@
             this._showValue(value);
             window.clearInterval(this._timer);
             if (this.value > 0) {
-                this._timer = window.setInterval(this._refresh_handler, this.value);
+                this._timer = window.setInterval(
+                    function () {
+                        // connecting to another cluster empties the page without calling remove()
+                        if (!$.contains(document.documentElement, this.el[0])) {
+                            window.clearInterval(this._timer);
+                            return;
+                        }
+                        this._refresh_handler();
+                    }.bind(this),
+                    this.value
+                );
             }
         },
         _click_handler: function () {
@@ -1976,7 +2012,7 @@
         _getItems: function () {
             return [
                 { text: i18n.text("General.ManualRefresh"), value: -1 },
-                { text: i18n.text("General.RefreshQuickly"), value: 100 },
+                { text: i18n.text("General.RefreshQuickly"), value: 2000 },
                 { text: i18n.text("General.Refresh5seconds"), value: 5000 },
                 { text: i18n.text("General.Refresh1minute"), value: 60000 },
             ];
@@ -4144,8 +4180,12 @@
             this.prefs = services.Preferences.instance();
             this._clusterState = this.config.clusterState;
             this._clusterState.on("data", this.draw_handler);
+            this._clusterState.on("failed", this._failed_handler);
             this._refreshButton = new ui.RefreshButton({
-                onRefresh: this.refresh.bind(this),
+                onRefresh: function () {
+                    this._refreshButton.disable();
+                    this._clusterState.refresh({ skipIfBusy: true });
+                }.bind(this),
                 onChange: function (btn) {
                     if (btn.value === -1) {
                         this.draw_handler();
@@ -4230,7 +4270,7 @@
             });
             this.el = $(this._main_template());
             this.tablEl = this.el.find(".uiClusterOverview-table");
-            this.refresh();
+            this._clusterState.refresh({ skipIfBusy: true }); // the header has just asked
         },
 
         // Example usage:
@@ -4238,6 +4278,21 @@
 
         remove: function () {
             this._clusterState.removeObserver("data", this.draw_handler);
+            this._clusterState.removeObserver("failed", this._failed_handler);
+        },
+        _failed_handler: function () {
+            this._refreshButton.enable();
+        },
+        // Says which requests failed, so an empty part is not taken for an empty cluster.
+        _drawNotice: function (failed) {
+            this.el.find(".uiPartialNotice").remove();
+            if (!failed.length) return;
+            var list = failed
+                .map(function (f) {
+                    return f.path + (f.status ? " (" + f.status + ")" : "");
+                })
+                .join(", ");
+            this.tablEl.before($("<div class='uiPartialNotice'>").text(i18n.text("Overview.PartialData").replace("{0}", list)));
         },
         refresh: function () {
             this._refreshButton.disable();
@@ -4245,6 +4300,8 @@
         },
         draw_handler: function () {
             var data = this._clusterState;
+            if (!data.clusterState) return; // nothing has loaded yet
+            this._drawNotice(data.failed);
             var indexFilter;
             var indexSelectPat;
             var indexSelectRenderer;
@@ -5365,14 +5422,27 @@
             this._clusterState.on(
                 "data",
                 function (state) {
-                    var shards = state.status._shards;
-                    var colour = state.clusterHealth.status;
-                    var name = state.clusterState.cluster_name;
+                    var health = state.clusterHealth;
+                    var shards = state.status._shards || {
+                        successful: health.status ? health.active_shards : "?",
+                        total: health.status ? health.active_shards + health.initializing_shards + health.unassigned_shards : "?",
+                    };
+                    var colour = health.status || "unknown";
+                    var name = state.clusterState.cluster_name || "";
                     this.nameEl.text(name);
                     this.statEl
                         .text(i18n.text("Header.ClusterHealth", colour, shards.successful, shards.total))
                         .css("background", colour)
                         .attr("data-health", colour);
+                }.bind(this)
+            );
+            this._clusterState.on(
+                "failed",
+                function (state) {
+                    // before the first answer the connect form has already said why
+                    if (state.clusterState) {
+                        this.statEl.text(i18n.text("Header.ClusterNotConnected")).css("background", "grey").attr("data-health", "none");
+                    }
                 }.bind(this)
             );
             this.statEl.text(i18n.text("Header.ClusterNotConnected")).css("background", "grey").attr("data-health", "none");
@@ -5461,6 +5531,7 @@
         },
         _refresh_handler: function () {
             var state = this._clusterState;
+            if (!state.status) return; // nothing has loaded yet
             var view = {
                 indices: acx
                     .eachMap(state.status.indices, function (name, index) {
@@ -5632,6 +5703,11 @@
                         Authorization: "Basic " + credentials,
                     },
                 });
+                app.linkLoginUri = this.base_uri;
+            } else if (app.linkLoginUri && app.linkLoginUri !== this.base_uri) {
+                // the login from an auth_user link is for that cluster only
+                delete $.ajaxSettings.headers;
+                app.linkLoginUri = null;
             }
             this.cluster = new services.Cluster({ base_uri: this.base_uri });
             this._clusterState = new services.ClusterState({
@@ -5727,6 +5803,9 @@
         _openClusterOverview_handler: function (ev) {
             this.navigateTo("ClusterOverview", { cluster: this.cluster, clusterState: this._clusterState }, ev);
         },
+        _openHealth_handler: function (ev) {
+            this.navigateTo("Health", { cluster: this.cluster }, ev);
+        },
         _openIndexOverview_handler: function (ev) {
             this.navigateTo("IndexOverview", { cluster: this.cluster, clusterState: this._clusterState }, ev);
         },
@@ -5755,6 +5834,12 @@
                                         cls: "uiApp-headerMenuItem pull-left tab-overview",
                                         text: i18n.text("Nav.Overview"),
                                         onclick: this._openClusterOverview_handler,
+                                    },
+                                    {
+                                        tag: "DIV",
+                                        cls: "uiApp-headerMenuItem pull-left tab-health",
+                                        text: i18n.text("Nav.Health"),
+                                        onclick: this._openHealth_handler,
                                     },
                                     {
                                         tag: "DIV",

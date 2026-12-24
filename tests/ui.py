@@ -2,7 +2,7 @@
 
     .venv/bin/python tests/ui.py
 
-Starts tests/fake_es2.py on 127.0.0.1:9202 and drives headless Chrome.
+Starts tests/fake_es2.py on 127.0.0.1:9204 and drives headless Chrome.
 Checks that a smaller size really shows more, that menus still open under
 their button at another size, and that both choices survive a reload.
 Exits 1 on any failure.
@@ -19,13 +19,13 @@ from playwright.async_api import async_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from chrome import SCREENSHOTS, app_url, launch  # noqa: E402
 
-HOST = "127.0.0.1:9202"
+HOST = "127.0.0.1:9204"
 # index columns whose right edge is inside the window
 VISIBLE = "[...document.querySelectorAll('.uiNodesView thead th h3')].filter(h => h.closest('th').getBoundingClientRect().right <= window.innerWidth).length"
 
 
 async def main():
-    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9202"])
+    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9204"])
     checks = {}
     try:
         for _ in range(50):

@@ -2,12 +2,12 @@
 
     .venv/bin/python tests/shots.py
 
-Starts tests/fake_es2.py on 127.0.0.1:9202. The page connects to
+Starts tests/fake_es2.py on 127.0.0.1:9206. The page connects to
 http://es-prod.internal:9200/ so the address bar in the shots looks real;
 those requests are answered from the fake cluster by a Playwright route, so
-port 9200 stays free for the docker cluster. Writes five shots,
-dist/screenshots/store_*.png: overview, JSON editor, dark mode, indices and
-structured query. Copy them to store-assets/ when a release changes the look.
+port 9200 stays free for the docker cluster. Writes six shots,
+dist/screenshots/store_*.png: overview, JSON editor, dark mode, indices,
+structured query and health. Copy them to store-assets/ when a release changes the look.
 """
 import asyncio
 import subprocess
@@ -33,7 +33,7 @@ QUERY = """{
   "size": 20
 }"""
 SHOWN = "http://es-prod.internal:9200"
-REAL = "http://127.0.0.1:9202"
+REAL = "http://127.0.0.1:9206"
 
 
 async def forward(route):
@@ -42,7 +42,7 @@ async def forward(route):
 
 
 async def main():
-    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9202"])
+    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9206"])
     try:
         for _ in range(50):
             try:
@@ -64,6 +64,10 @@ async def main():
                     await ctx.close()
                     continue
                 await pg.screenshot(path=str(SCREENSHOTS / "store_1_overview.png"))
+
+                await pg.locator(".tab-health").click()
+                await pg.wait_for_timeout(32000)  # enough readings for a line in the charts
+                await pg.screenshot(path=str(SCREENSHOTS / "store_6_health.png"))
 
                 await pg.locator(".tab-request").click()
                 await pg.wait_for_timeout(800)

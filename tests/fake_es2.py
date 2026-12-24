@@ -1,7 +1,7 @@
 """Fake 3-node cluster "prod-search" with realistic indices, for store screenshots.
    python tests/fake_es2.py [port]   (default 9202, no login)
 """
-import json, sys, random
+import json, math, sys, random, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 random.seed(7)
 NODES={"n1":"es-node-1","n2":"es-node-2","n3":"es-node-3"}
@@ -103,14 +103,47 @@ def cat():
     for i,(name,(p,r,d)) in enumerate(IDX.items()):
         rows.append({"health":"green","status":"open","index":name,"id":f"x{i}Ab3Kq9Ze{i}","shardsPrimary":str(p),"shardsReplica":str(r),"docsCount":str(d),"docsDeleted":str(d//200),"storeSize":f"{size(d)*2/1048576:.1f}mb","creation.date.string":f"2026-12-{10+i:02d}T08:00:00.000Z"})
     return rows
+MODE="ok"      # ok | trouble (yellow, full disk, rejections) | partial (_nodes/stats and _stats refused) | down (every API refused)
+START=time.time()
+COUNTS={}      # requests per path, read with GET /__counts
+def node_stats():
+    t=time.time()-START; bad=MODE=="trouble"; out={}; gb=1024**3
+    for i,n in enumerate(nl):
+        free=[310,420,12 if bad else 280][i]*gb
+        ops=int(t*(140+30*i)+400*math.sin(t/9+i)+500); q=int(t*(60+20*i)+150*math.sin(t/6+i)+200)
+        out[n]={"name":NODES[n],"timestamp":int(time.time()*1000),"roles":["master","data","ingest"],
+          "os":{"cpu":{"percent":[34,41,97 if bad else 28][i],"load_average":{"1m":[2.1,2.8,17.4 if bad else 1.6][i]}}},
+          "jvm":{"uptime_in_millis":int(t*1000)+86400000,"mem":{"heap_used_percent":[52,61,88 if bad else 47][i]}},
+          "fs":{"total":{"total_in_bytes":1000*gb if i<2 else 500*gb,"available_in_bytes":free}},
+          "thread_pool":{"write":{"rejected":int(t*3) if bad and i==2 else 0},"search":{"rejected":0}},
+          "breakers":{"parent":{"tripped":4 if bad and i==0 else 0}},
+          "indices":{"indexing":{"index_total":ops,"index_time_in_millis":int(ops*0.8)},"search":{"query_total":q,"query_time_in_millis":q*6}}}
+    return {"nodes":out}
+EXPLAIN={"index":"orders","shard":0,"primary":False,"unassigned_info":{"reason":"NODE_LEFT","details":"node_left [n4]"},"can_allocate":"no",
+  "allocate_explanation":"Elasticsearch isn't allowed to allocate this shard to any of the nodes in the cluster.",
+  "node_allocation_decisions":[
+    {"node_name":"es-node-1","deciders":[{"decider":"same_shard","decision":"NO","explanation":"a copy of this shard is already allocated to this node [[orders][0], node[n1]]"}]},
+    {"node_name":"es-node-2","deciders":[{"decider":"filter","decision":"NO","explanation":"node does not match index setting [index.routing.allocation.require] filters [box:\"hot\"]"}]},
+    {"node_name":"es-node-3","deciders":[{"decider":"disk_threshold","decision":"NO","explanation":"the node is above the low watermark cluster setting, having less than the minimum required free space <b>12gb</b>"}]}]}
 class H(BaseHTTPRequestHandler):
     def _go(self):
         p=self.path.split('?')[0].rstrip('/') or '/'
-        if p=='/': d={"name":"es-node-1","cluster_name":"prod-search","version":{"number":"8.15.0"},"tagline":"You Know, for Search"}
-        elif p.startswith('/_cluster/health'): d={"cluster_name":"prod-search","status":"green","number_of_nodes":3,"number_of_data_nodes":3,"active_primary_shards":14,"active_shards":28,"relocating_shards":0,"initializing_shards":0,"unassigned_shards":0}
+        global MODE
+        code=200
+        COUNTS[p]=COUNTS.get(p,0)+1
+        if p=='/__mode': MODE=self.path.split('?')[1]; d={"mode":MODE}
+        elif p=='/__counts': d=COUNTS
+        elif (MODE=="partial" and p.startswith(('/_nodes/stats','/_stats'))) or (MODE=="down" and p!='/'): code=403; d={"error":{"type":"security_exception","reason":"action is unauthorized"},"status":403}
+        elif p=='/_cluster/settings': d={"persistent":{},"transient":{},"defaults":{"cluster":{"routing":{"allocation":{"disk":{"threshold_enabled":"true","watermark":{"low":"85%","high":"90%","flood_stage":"95%","low.max_headroom":"200GB","high.max_headroom":"150GB","flood_stage.max_headroom":"100GB"}}}},"max_shards_per_node":"1000"}}}
+        elif p=='/_cluster/allocation/explain': d=EXPLAIN
+        elif p=='/_cat/allocation': d=[{"node":NODES[n],"shards":str([10,9,9][i])} for i,n in enumerate(nl)]
+        elif p=='/_cat/master': d=[{"id":"n1"}]
+        elif p=='/_cat/shards': d=[{"index":"orders","shard":"0","prirep":"p","state":"STARTED","unassigned.reason":None}]+[{"index":"orders" if i<2 else "customers","shard":str(i%2),"prirep":"r","state":"UNASSIGNED","unassigned.reason":"NODE_LEFT"} for i in range(4)]
+        elif p=='/': d={"name":"es-node-1","cluster_name":"prod-search","version":{"number":"8.15.0"},"tagline":"You Know, for Search"}
+        elif p.startswith('/_cluster/health'): d={"cluster_name":"prod-search","status":"yellow" if MODE=="trouble" else "green","number_of_nodes":3,"number_of_data_nodes":3,"active_primary_shards":14,"active_shards":24 if MODE=="trouble" else 28,"relocating_shards":0,"initializing_shards":0,"unassigned_shards":4 if MODE=="trouble" else 0,"number_of_pending_tasks":0}
         elif p.startswith('/_cluster/state'): d=state()
-        elif p.startswith('/_nodes/stats'): d={"nodes":{n:{"name":NODES[n]} for n in nl}}
-        elif p.startswith('/_nodes'): d={"cluster_name":"prod-search","nodes":{n:{"name":NODES[n],"roles":["master","data","ingest"],"transport_address":f"10.0.0.{i+11}:9300","version":"8.15.0"} for i,n in enumerate(nl)}}
+        elif p.startswith('/_nodes/stats'): d=node_stats()
+        elif p.startswith('/_nodes'): d={"cluster_name":"prod-search","nodes":{n:{"name":NODES[n],"roles":["master","data","ingest"],"transport_address":f"10.0.0.{i+11}:9300","version":"8.15.0","os":{"allocated_processors":8}} for i,n in enumerate(nl)}}
         elif p.startswith('/_aliases') or p.startswith('/_alias'): d={name:{"aliases":{a:{} for a in ALIAS.get(name,[])}} for name in IDX}
         elif p.startswith('/_stats'): d=stats()
         elif p.startswith('/_cat/indices'): d=cat()
@@ -120,7 +153,7 @@ class H(BaseHTTPRequestHandler):
             d=search(p[1:-len('/_search')] if p!='/_search' else '', body)
         else: d={}
         b=json.dumps(d).encode()
-        self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_response(code); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
     do_GET=do_POST=do_PUT=do_DELETE=do_HEAD=_go
     def do_OPTIONS(self):
         self.send_response(204); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Access-Control-Allow-Headers','*'); self.send_header('Access-Control-Allow-Methods','*'); self.end_headers()

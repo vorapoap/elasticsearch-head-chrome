@@ -316,6 +316,9 @@ html[data-theme="dark"] .uiThemeToggle::before {
 .uiApp-headerMenuItem.tab-overview::before {
     content: "\f009";
 }
+.uiApp-headerMenuItem.tab-health::before {
+    content: "\f0f1";
+}
 .uiApp-headerMenuItem.tab-indices::before {
     content: "\f03a";
 }
@@ -1149,4 +1152,318 @@ html[data-theme="dark"] .uiApp-body BUTTON.uiFilterBrowser-search:not(.uiButton)
 .uiStructuredQuery-src,
 .uiStructuredQuery-out {
     margin-top: 14px;
+}
+
+/* ---------- Health tab (health.js) ---------- */
+.uiPartialNotice,
+.uiHealth-notice P {
+    margin: 10px 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--yellow-soft);
+    color: var(--yellow);
+    font-weight: 550;
+}
+.uiHealth {
+    /* indexing and search, checked for colour blindness and contrast on --panel */
+    --series-1: #2563c9;
+    --series-2: #b4530a;
+    padding: 0 16px 40px;
+}
+html[data-theme="dark"] .uiHealth {
+    --series-1: #5b9cf5;
+    --series-2: #d97a2b;
+}
+.uiHealth [hidden] {
+    display: none !important;
+}
+.uiHealth-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+}
+.uiHealth-views {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: auto;
+}
+.uiApp-body .uiHealth-views BUTTON[aria-pressed="true"]:not(.uiButton) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+.uiHealth-updated,
+.uiHealth-note,
+.uiHealth-empty {
+    color: var(--muted);
+}
+.uiHealth-notice P {
+    margin: 0 0 10px;
+}
+.uiHealth SECTION {
+    margin-top: 22px;
+}
+.uiHealth H2 {
+    margin: 0 0 6px;
+    font-weight: 650;
+}
+.uiHealth P {
+    margin: 0 0 8px;
+}
+.uiHealth-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(130px * var(--fs)), 1fr));
+    gap: 10px;
+}
+.uiHealth-tiles > DIV,
+.uiHealth-warnings,
+.uiHealth ARTICLE,
+.uiHealth FIGURE,
+.uiHealth-scroll {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+}
+.uiHealth-tiles > DIV {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 14px;
+}
+.uiHealth-tiles > DIV > SPAN:first-child {
+    color: var(--muted);
+    font-size: calc(12.5px * var(--fs));
+}
+.uiHealth-tiles STRONG {
+    font-size: calc(22px * var(--fs));
+    font-weight: 650;
+    line-height: 1.2;
+}
+.uiHealth-pill {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 99px;
+    background: var(--grey-soft);
+    color: var(--muted);
+    font-size: calc(12.5px * var(--fs));
+    font-weight: 650;
+    white-space: nowrap;
+}
+.uiHealth-pill[data-level="ok"] {
+    background: var(--green-soft);
+    color: var(--green);
+}
+.uiHealth-pill[data-level="warn"] {
+    background: var(--yellow-soft);
+    color: var(--yellow);
+}
+.uiHealth-pill[data-level="crit"] {
+    background: var(--red-soft);
+    color: var(--red);
+}
+.uiHealth-warnings {
+    padding: 10px 14px;
+}
+.uiHealth-warnings P {
+    margin: 0;
+}
+.uiHealth-warnings UL {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.uiHealth-warnings LI {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 0;
+}
+.uiHealth ARTICLE {
+    margin-bottom: 8px;
+    padding: 10px 14px;
+}
+.uiHealth ARTICLE HEADER > * {
+    margin-right: 6px;
+}
+.uiHealth ARTICLE CODE {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--muted);
+    font-size: calc(12px * var(--fs));
+}
+.uiHealth-answer {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+.uiHealth-answer UL {
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+}
+.uiHealth-scroll {
+    overflow-x: auto;
+}
+.uiHealth TABLE {
+    width: 100%;
+    border-collapse: collapse;
+}
+.uiHealth TH,
+.uiHealth TD {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.uiHealth TH {
+    color: var(--muted);
+    font-size: calc(12.5px * var(--fs));
+    font-weight: 600;
+}
+.uiHealth TBODY TR:last-child TD {
+    border-bottom: 0;
+}
+.uiHealth-master {
+    margin-left: 7px;
+    color: var(--muted);
+}
+.uiHealth-value EM {
+    margin-left: 7px;
+    font-style: normal;
+    font-weight: 650;
+}
+.uiHealth TD[data-level="warn"] EM {
+    color: var(--yellow);
+}
+.uiHealth TD[data-level="crit"] EM {
+    color: var(--red);
+}
+.uiHealth-meter {
+    display: block;
+    width: 100%;
+    min-width: 90px;
+    height: 6px;
+    margin-top: 5px;
+    border-radius: 3px;
+    background: var(--grey-soft);
+    overflow: hidden;
+}
+.uiHealth-meter I {
+    display: block;
+    height: 100%;
+    background: var(--green);
+}
+.uiHealth TD[data-level="warn"] .uiHealth-meter I {
+    background: var(--yellow);
+}
+.uiHealth TD[data-level="crit"] .uiHealth-meter I {
+    background: var(--red);
+}
+.uiHealth-address {
+    display: block;
+    color: var(--muted);
+}
+.uiHealth-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+}
+.uiHealth FIGURE {
+    min-width: 0;
+    margin: 0;
+    padding: 12px 14px;
+}
+.uiHealth FIGCAPTION SPAN {
+    display: block;
+    color: var(--muted);
+    font-size: calc(12.5px * var(--fs));
+}
+.uiHealth-legend {
+    display: flex;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: calc(12.5px * var(--fs));
+}
+.uiHealth-key {
+    display: inline-block;
+    width: 12px;
+    height: 3px;
+    margin-right: 6px;
+    border-radius: 2px;
+    vertical-align: middle;
+}
+.uiHealth-key.s1 {
+    background: var(--series-1);
+}
+.uiHealth-key.s2 {
+    background: var(--series-2);
+}
+.uiHealth-plot {
+    position: relative;
+    min-height: 170px;
+    margin-top: 8px;
+}
+.uiHealth-plot SVG {
+    display: block;
+}
+.uiHealth-plot .grid {
+    stroke: var(--line);
+}
+.uiHealth-plot .cross {
+    stroke: var(--faint);
+}
+.uiHealth-plot .axis {
+    fill: var(--muted);
+    font-size: calc(11.5px * var(--fs));
+}
+.uiHealth-plot .line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+.uiHealth-plot .line.s1 {
+    stroke: var(--series-1);
+}
+.uiHealth-plot .line.s2 {
+    stroke: var(--series-2);
+}
+.uiHealth-plot .dot {
+    stroke: var(--panel);
+    stroke-width: 1.5;
+}
+.uiHealth-plot .dot.s1 {
+    fill: var(--series-1);
+}
+.uiHealth-plot .dot.s2 {
+    fill: var(--series-2);
+}
+.uiHealth-tip {
+    position: absolute;
+    top: 4px;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    font-size: calc(12.5px * var(--fs));
+    white-space: nowrap;
+    pointer-events: none;
+}
+.uiHealth-tipTime {
+    color: var(--muted);
+}
+.uiHealth DETAILS {
+    margin-top: 10px;
+}
+.uiHealth SUMMARY {
+    color: var(--accent-text);
+    cursor: pointer;
+}
+.uiHealth-numbers {
+    max-height: 300px;
+    margin-top: 8px;
+    overflow: auto;
 }

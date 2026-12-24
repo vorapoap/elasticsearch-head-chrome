@@ -2,7 +2,7 @@
 
     .venv/bin/python tests/editor.py
 
-Starts tests/fake_es2.py on 127.0.0.1:9202, opens the tab in headless Chrome
+Starts tests/fake_es2.py on 127.0.0.1:9205, opens the tab in headless Chrome
 and types into the editor like a person would. Exits 1 on any failure.
 """
 import asyncio
@@ -18,12 +18,12 @@ from playwright.async_api import async_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from chrome import SCREENSHOTS, app_url, launch  # noqa: E402
 
-HOST = "127.0.0.1:9202"
+HOST = "127.0.0.1:9205"
 TA = "textarea.jsonEditor-input"
 
 
 async def main():
-    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9202"])
+    fake = subprocess.Popen([sys.executable, str(Path(__file__).with_name("fake_es2.py")), "9205"])
     checks = {}
     try:
         for _ in range(50):

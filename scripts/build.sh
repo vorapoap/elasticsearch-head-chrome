@@ -15,6 +15,7 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
 node --check elasticsearch-head/app.js
+node --check elasticsearch-head/health.js
 
 # Everything except tests, store art, mockups, build tooling, output, docs and dotfiles.
 rsync -a \
