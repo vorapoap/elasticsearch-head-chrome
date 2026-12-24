@@ -422,7 +422,7 @@
         box.textContent = "";
         var width = Math.max(240, box.clientWidth);
         var scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs")) || 1;
-        var height = 170, left = Math.round(46 * scale), right = 12, top = 10, bottom = Math.round(22 * scale);
+        var height = 130, left = Math.round(46 * scale), right = 12, top = 10, bottom = Math.round(22 * scale);
         var plotW = width - left - right, plotH = height - top - bottom;
         var highest = 0, any = false;
         points.forEach(function (p) {
@@ -774,18 +774,20 @@
             var tiles = [
                 [t("Health.Nodes"), v("number_of_nodes")],
                 [t("Health.ActiveShards"), v("active_shards")],
-                [t("Health.Unassigned"), v("unassigned_shards")],
-                [t("Health.Moving"), amount(moving, 0)],
-                [t("Health.Pending"), v("number_of_pending_tasks")],
+                [t("Health.Unassigned"), v("unassigned_shards"), health && health.unassigned_shards ? (status === "red" ? "crit" : "warn") : "quiet"],
+                [t("Health.Moving"), amount(moving, 0), moving ? null : "quiet"],
+                [t("Health.Pending"), v("number_of_pending_tasks"), health && health.number_of_pending_tasks ? null : "quiet"],
             ];
             this._redraw("tiles", [status, tiles], function () {
                 return [h("div", {}, h("span", {}, t("Health.Status")), statusPill(status))].concat(tiles.map(function (x) {
-                    return h("div", {}, h("span", {}, x[0]), h("strong", {}, x[1]));
+                    return h("div", { "data-level": x[2] || "" }, h("span", {}, x[0]), h("strong", {}, x[1]));
                 }));
             });
         },
 
         _drawWarnings: function (list) {
+            // nothing wrong: one green line without a heading, so the nodes move up
+            this.part.warningsSection.classList.toggle("allFine", !!list && !list.length);
             this._redraw("warnings", list, function () {
                 if (!list) return h("p", { cls: "uiHealth-empty" }, t("Health.WarningsUnknown"));
                 if (!list.length) return h("p", { cls: "uiHealth-empty" }, t("Health.NoWarnings"));

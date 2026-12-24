@@ -48,6 +48,9 @@ async def fake_cluster(p, checks):
     await pg.wait_for_timeout(1500)
     checks["the tab opens at the top"] = await pg.evaluate("scrollY") == 0
     checks["healthy: no warnings"] = "Nothing to report" in await text(".uiHealth-warnings")
+    checks["healthy: one line without a heading"] = not await pg.locator(".uiHealth-warnings").locator("xpath=../h2").is_visible()
+    checks["every icon has a drawing"] = await pg.evaluate("""() => [...document.querySelectorAll('.uiApp-headerMenuItem, .uiApp-headerMenuItem A, .uiThemeToggle, .uiClusterConnect-add, .uiClusterConnect-remove')]
+        .every(e => getComputedStyle(e, '::before').maskImage.startsWith('url("data:image/svg'))""")
     checks["healthy: no unassigned section"] = not await pg.locator(".uiHealth-why").is_visible()
     checks["three nodes, one master"] = await pg.locator(".uiHealth-nodes tbody tr").count() == 3 and await pg.locator(".uiHealth-master").count() == 1
 

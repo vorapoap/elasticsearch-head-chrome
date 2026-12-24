@@ -3852,20 +3852,20 @@
         _nodeIcon_template: function (node) {
             var icon, alt;
             if (node.name === "Unassigned") {
-                icon = "fa-exclamation-triangle";
+                icon = "triangle-alert";
                 alt = i18n.text("NodeType.Unassigned");
             } else if (node.cluster.settings && "tribe" in node.cluster.settings) {
-                icon = "fa-sitemap";
+                icon = "network";
                 alt = i18n.text("NodeType.Tribe");
             } else {
-                icon = "fa-" + (node.master_node ? "star" : "circle") + (node.data_node ? "" : "-o");
+                icon = (node.master_node ? "star" : "circle") + (node.data_node ? "-filled" : "");
                 alt = i18n.text(node.master_node ? (node.data_node ? "NodeType.Master" : "NodeType.Coord") : node.data_node ? "NodeType.Worker" : "NodeType.Client");
             }
             return {
                 tag: "TD",
                 title: alt,
                 cls: "uiNodesView-icon",
-                children: [{ tag: "SPAN", cls: "fa fa-2x " + icon }],
+                children: [{ tag: "SPAN", cls: "uiIcon uiIcon-" + icon }],
             };
         },
         _node_template: function (node) {
@@ -5777,6 +5777,7 @@
                 children: [
                     {
                         tag: "A",
+                        title: i18n.text("Nav.CloseTab"),
                         text: " [-]",
                         onclick: function (ev) {
                             $tab.remove();
@@ -5858,14 +5859,14 @@
                                         cls: "uiApp-headerMenuItem pull-left tab-query",
                                         text: i18n.text("Nav.StructuredQuery"),
                                         onclick: this._openStructuredQuery_handler,
-                                        children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", text: " [+]" }],
+                                        children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", title: i18n.text("Nav.NewTab"), text: " [+]" }],
                                     },
                                     {
                                         tag: "DIV",
                                         cls: "uiApp-headerMenuItem pull-left tab-request",
                                         text: i18n.text("Nav.AnyRequest"),
                                         onclick: this._openAnyRequest_handler,
-                                        children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", text: " [+]" }],
+                                        children: [{ tag: "A", cls: "uiApp-headerNewMenuItem ", title: i18n.text("Nav.NewTab"), text: " [+]" }],
                                     },
                                 ],
                             },

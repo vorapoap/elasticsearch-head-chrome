@@ -90,6 +90,8 @@ i18n.setKeys({
     "Header.ServerListAdd": "+",
 	"Header.ServerListRemove": "-",
 	"Nav.Health": "Health",
+	"Nav.NewTab": "Open another one in a new tab",
+	"Nav.CloseTab": "Close this tab",
 	"Overview.PartialData": "Some data is missing. These requests failed: {0}",
 	"Health.ThisCluster": "This cluster",
 	"Health.AllClusters": "All clusters",

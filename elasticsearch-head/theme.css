@@ -184,10 +184,8 @@ H2 {
     background: var(--grey-soft);
 }
 .uiClusterConnect-add::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    content: "\f067";
-    font-size: calc(12px * var(--fs));
+    --icon: var(--icon-plus);
+    font-size: calc(14px * var(--fs));
 }
 /* the remove button shows an icon; its "-" label stays for screen readers */
 .uiClusterConnect BUTTON.uiClusterConnect-remove {
@@ -198,9 +196,8 @@ H2 {
     color: var(--muted);
 }
 .uiClusterConnect-remove::before {
-    font-family: FontAwesome;
-    content: "\f014";
-    font-size: calc(15px * var(--fs));
+    --icon: var(--icon-trash-2);
+    font-size: calc(17px * var(--fs));
 }
 .uiHeader-status {
     order: 2;
@@ -266,12 +263,11 @@ H2 {
     cursor: pointer;
 }
 .uiThemeToggle::before {
-    font-family: FontAwesome;
-    content: "\f186";
-    font-size: calc(16px * var(--fs));
+    --icon: var(--icon-moon);
+    font-size: calc(18px * var(--fs));
 }
 html[data-theme="dark"] .uiThemeToggle::before {
-    content: "\f185";
+    --icon: var(--icon-sun);
 }
 
 /* ---------- tabs ---------- */
@@ -306,45 +302,45 @@ html[data-theme="dark"] .uiThemeToggle::before {
     border-bottom-color: var(--accent);
 }
 .uiApp-headerMenuItem::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    font-size: calc(14px * var(--fs));
-    width: 16px;
-    text-align: center;
-    content: "\f120";
+    font-size: calc(16px * var(--fs));
+    --icon: var(--icon-terminal);
 }
 .uiApp-headerMenuItem.tab-overview::before {
-    content: "\f009";
+    --icon: var(--icon-layout-grid);
 }
 .uiApp-headerMenuItem.tab-health::before {
-    content: "\f0f1";
+    --icon: var(--icon-stethoscope);
 }
 .uiApp-headerMenuItem.tab-indices::before {
-    content: "\f03a";
+    --icon: var(--icon-list);
 }
 .uiApp-headerMenuItem.tab-browser::before {
-    content: "\f0ce";
+    --icon: var(--icon-table);
 }
 .uiApp-headerMenuItem.tab-query::before {
-    content: "\f0b0";
+    --icon: var(--icon-funnel);
 }
 .uiApp-headerMenuItem A {
     font-size: 0;
     color: var(--faint);
     cursor: pointer;
     text-decoration: none;
-    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: -6px;
     border-radius: 4px;
 }
 .uiApp-headerMenuItem A::before {
-    font-family: FontAwesome;
-    font-size: calc(11px * var(--fs));
+    font-size: calc(13px * var(--fs));
 }
 .uiApp-headerNewMenuItem::before {
-    content: "\f067";
+    --icon: var(--icon-plus);
 }
 .uiApp-headerMenuItem A:not(.uiApp-headerNewMenuItem)::before {
-    content: "\f00d";
+    --icon: var(--icon-x);
 }
 .uiApp-headerMenuItem A:hover {
     background: var(--grey-soft);
@@ -392,9 +388,7 @@ html[data-theme="dark"] .uiThemeToggle::before {
     padding-right: 6px;
 }
 .uiMenuButton .uiButton-label::after {
-    font-family: FontAwesome;
-    font-weight: normal;
-    content: "\f107";
+    --icon: var(--icon-chevron-down);
     margin-left: 7px;
     color: var(--muted);
 }
@@ -596,9 +590,8 @@ SPAN.uiJsonPretty-boolean {
     font-size: 0;
 }
 .uiPanel-close::before {
-    font-family: FontAwesome;
-    content: "\f00d";
-    font-size: calc(13px * var(--fs));
+    --icon: var(--icon-x);
+    font-size: calc(15px * var(--fs));
 }
 .uiPanel-close:hover {
     background: var(--grey-soft);
@@ -649,15 +642,12 @@ SPAN.uiJsonPretty-boolean {
     font-weight: 600;
 }
 .uiSidebarSection-head::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    content: "\f105";
-    display: inline-block;
-    width: 14px;
+    --icon: var(--icon-chevron-right);
+    margin-right: 4px;
     color: var(--muted);
 }
 .uiSidebarSection-head.shown::before {
-    content: "\f107";
+    --icon: var(--icon-chevron-down);
 }
 .uiSidebarSection-help {
     color: var(--accent-text);
@@ -760,7 +750,7 @@ SPAN.uiJsonPretty-boolean {
     font-size: calc(13px * var(--fs));
 }
 .shown > .uiSidebarSection-head::before {
-    content: "\f107";
+    --icon: var(--icon-chevron-down);
 }
 .uiSidebarSection-body {
     padding: 6px 2px;
@@ -884,8 +874,7 @@ INPUT[type="checkbox"] {
     color: var(--green);
 }
 .uiAnyRequest-jsonErr.ok:not(:empty)::before {
-    font-family: FontAwesome;
-    content: "\f00c";
+    --icon: var(--icon-check);
     margin-right: 6px;
 }
 /* wider request column for the editor */
@@ -906,10 +895,8 @@ INPUT[type="checkbox"] {
     background: var(--accent-hover);
 }
 .uiAnyRequest-send::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    content: "\f04b";
-    font-size: calc(10px * var(--fs));
+    --icon: var(--icon-play);
+    font-size: calc(12px * var(--fs));
     margin-right: 7px;
 }
 /* the dark accent is light, so text on it is dark */
@@ -1016,15 +1003,13 @@ html[data-theme="dark"] .uiConnectCard-submit {
     content: none;
 }
 .uiButton.uiButton-icon .uiButton-label::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    font-size: calc(14px * var(--fs));
+    font-size: calc(16px * var(--fs));
 }
 .uiButton-icon-info .uiButton-label::before {
-    content: "\f129";
+    --icon: var(--icon-info);
 }
 .uiButton-icon-actions .uiButton-label::before {
-    content: "\f013";
+    --icon: var(--icon-settings);
 }
 /* index name and its two buttons share one line */
 .uiNodesView TH .uiNodesView-controls {
@@ -1107,15 +1092,13 @@ html[data-theme="dark"] .uiConnectCard-submit {
 }
 .uiFilterBrowser-add::before,
 .uiFilterBrowser-remove::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    font-size: calc(12px * var(--fs));
+    font-size: calc(14px * var(--fs));
 }
 .uiFilterBrowser-add::before {
-    content: "\f067";
+    --icon: var(--icon-plus);
 }
 .uiFilterBrowser-remove::before {
-    content: "\f068";
+    --icon: var(--icon-minus);
 }
 .uiFilterBrowser-filters {
     margin-bottom: 10px;
@@ -1144,9 +1127,7 @@ html[data-theme="dark"] .uiApp-body BUTTON.uiFilterBrowser-search:not(.uiButton)
     color: #0d1520;
 }
 .uiFilterBrowser-search::before {
-    font-family: FontAwesome;
-    font-weight: normal;
-    content: "\f002";
+    --icon: var(--icon-search);
     margin-right: 7px;
 }
 .uiStructuredQuery-src,
@@ -1203,7 +1184,7 @@ html[data-theme="dark"] .uiHealth {
     margin: 0 0 10px;
 }
 .uiHealth SECTION {
-    margin-top: 22px;
+    margin-top: 18px;
 }
 .uiHealth H2 {
     margin: 0 0 6px;
@@ -1212,12 +1193,15 @@ html[data-theme="dark"] .uiHealth {
 .uiHealth P {
     margin: 0 0 8px;
 }
+/* one slim strip: zeros stay quiet, problems get a colour */
 .uiHealth-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(calc(130px * var(--fs)), 1fr));
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 28px;
+    padding: 10px 14px;
 }
-.uiHealth-tiles > DIV,
+.uiHealth-tiles,
 .uiHealth-warnings,
 .uiHealth ARTICLE,
 .uiHealth FIGURE,
@@ -1228,19 +1212,26 @@ html[data-theme="dark"] .uiHealth {
 }
 .uiHealth-tiles > DIV {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 10px 14px;
+    align-items: baseline;
+    gap: 8px;
 }
 .uiHealth-tiles > DIV > SPAN:first-child {
     color: var(--muted);
-    font-size: calc(12.5px * var(--fs));
 }
 .uiHealth-tiles STRONG {
-    font-size: calc(22px * var(--fs));
+    font-size: calc(16px * var(--fs));
     font-weight: 650;
-    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.uiHealth-tiles [data-level="quiet"] STRONG {
+    color: var(--muted);
+    font-weight: 500;
+}
+.uiHealth-tiles [data-level="warn"] STRONG {
+    color: var(--yellow);
+}
+.uiHealth-tiles [data-level="crit"] STRONG {
+    color: var(--red);
 }
 .uiHealth-pill {
     display: inline-block;
@@ -1270,6 +1261,19 @@ html[data-theme="dark"] .uiHealth {
 .uiHealth-warnings P {
     margin: 0;
 }
+.uiHealth SECTION.allFine {
+    margin-top: 10px;
+}
+.uiHealth .allFine H2 {
+    display: none;
+}
+.uiHealth .allFine .uiHealth-empty {
+    color: var(--green);
+}
+.uiHealth .allFine .uiHealth-empty::before {
+    --icon: var(--icon-check);
+    margin-right: 8px;
+}
 .uiHealth-warnings UL {
     margin: 0;
     padding: 0;
@@ -1280,6 +1284,11 @@ html[data-theme="dark"] .uiHealth {
     align-items: baseline;
     gap: 10px;
     padding: 4px 0;
+}
+.uiHealth-warnings .uiHealth-pill {
+    flex: none;
+    min-width: calc(56px * var(--fs));
+    text-align: center;
 }
 .uiHealth ARTICLE {
     margin-bottom: 8px;
@@ -1403,7 +1412,7 @@ html[data-theme="dark"] .uiHealth {
 }
 .uiHealth-plot {
     position: relative;
-    min-height: 170px;
+    min-height: 130px;
     margin-top: 8px;
 }
 .uiHealth-plot SVG {

@@ -928,3 +928,7 @@ SPAN.uiJsonPretty-boolean {
 .uiApp-body:has(.uiConnectCard) > :not(.uiConnectCard) {
     display: none !important;
 }
+
+/* used all over app.js; these came with the old icon font's stylesheet */
+.pull-right { float: right; }
+.pull-left { float: left; }
