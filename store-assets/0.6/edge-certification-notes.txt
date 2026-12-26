@@ -1,0 +1,18 @@
+This extension is a viewer for Elasticsearch servers. It has no account and no server of its own, so a tester needs an Elasticsearch server to connect to. A local one is enough.
+
+1. Start a test server with Docker (ready after about 30 to 60 seconds):
+
+docker run --rm -p 9200:9200 -e discovery.type=single-node -e xpack.security.http.ssl.enabled=false -e ELASTIC_PASSWORD=changeme -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" docker.elastic.co/elasticsearch/elasticsearch:8.15.5
+
+2. Click the extension's toolbar icon. It opens the app in a new tab.
+3. Enter this in the connect form, or click "Add cluster":
+   Address: http://localhost:9200/
+   User name: elastic
+   Password: changeme
+4. The Overview tab shows the node. A new server has no indices yet. To add one, open the Indices tab and click "New Index".
+5. The Health tab (new in 0.6.0) shows heap, CPU, load, disk, warnings and live charts. The charts need two readings, about 5 to 10 seconds.
+6. In the Any Request tab, click "Request" to send a search.
+
+Without a server, the extension still opens and shows the connect form.
+
+Permissions: unchanged from the previous version. Access to http and https sites is needed because the user's server can be at any address. The extension does not run on web pages, collects no data and loads no remote code.
