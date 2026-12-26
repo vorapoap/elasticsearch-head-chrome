@@ -775,6 +775,13 @@
             }, this);
             return types;
         },
+        // The type a search hit belongs to. Elasticsearch 8 and OpenSearch 2 send hits without a
+        // _type, and Elasticsearch 7 says "_doc" even when the index was made with another name.
+        // Such an index has only one type, so use that one.
+        typeOf: function (index, type) {
+            var known = this.indices[index] ? this.indices[index].types : [];
+            return known.length && !known.contains(type) ? known[0] : type;
+        },
         refresh: function (state) {
             // currently metadata expects all like named fields to have the same type, even when from different types and indices
             var aliases = (this.aliases = {});
@@ -834,6 +841,10 @@
                     (aliases[alias] || (aliases[alias] = [])).push(index);
                 });
                 var mapping = state.metadata.indices[index].mappings;
+                // GET /_all has no type level since Elasticsearch 7, /_cluster/state still has "_doc"
+                if (mapping && mapping.properties && !mapping.properties.properties) {
+                    mapping = state.metadata.indices[index].mappings = { _doc: mapping };
+                }
                 for (var type in mapping) {
                     indices[index].types.push(type);
                     if (type in types) {
@@ -1149,10 +1160,16 @@
             query.loadParents(res, this.config.metadata);
         },
         _getData: function (res, metadata) {
-            var metaColumns = ["_index", "_type", "_id", "_score"];
+            var hits = res.hits.hits;
+            var typeless =
+                hits.length > 0 &&
+                hits.every(function (hit) {
+                    return hit._type === undefined;
+                });
+            var metaColumns = typeless ? ["_index", "_id", "_score"] : ["_index", "_type", "_id", "_score"];
             var columns = (this.columns = [].concat(metaColumns));
 
-            this.data = res.hits.hits.map(function (hit) {
+            this.data = hits.map(function (hit) {
                 var row = (function (path, spec, row) {
                     for (var prop in spec) {
                         if (acx.isObject(spec[prop])) {
@@ -1175,7 +1192,7 @@
                         }
                     }
                     return row;
-                })([hit._index, hit._type], hit._source, {});
+                })([hit._index, metadata.typeOf(hit._index, hit._type)], hit._source, {});
                 metaColumns.forEach(function (n) {
                     row[n] = hit[n];
                 });

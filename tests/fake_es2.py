@@ -19,7 +19,7 @@ DOCS={
 for day,svc in (("18","checkout"),("19","search"),("20","auth")):
     DOCS["logs-2026.12."+day]=[{"@timestamp":f"2026-12-{day}T0{h}:1{h}:00Z","level":lvl,"service":svc,"message":msg} for h,(lvl,msg) in enumerate([("INFO","request completed in 42 ms"),("WARN","slow query: 1830 ms"),("ERROR","upstream timed out"),("INFO","cache refreshed")])]
 def es_type(v): return "boolean" if isinstance(v,bool) else "long" if isinstance(v,int) else "float" if isinstance(v,float) else "date" if isinstance(v,str) and v[:4].isdigit() and "T" in v else "keyword"
-def mapping(name): return {"_doc":{"properties":{k:{"type":es_type(v)} for k,v in DOCS[name][0].items()}}}
+def mapping(name): return {"order" if MODE in ("typed","renamed") else "_doc":{"properties":{k:{"type":es_type(v)} for k,v in DOCS[name][0].items()}}}
 def resolve(target):
     """Index names for a search path part: a name, an alias, a pattern with *, a comma list, or all."""
     import fnmatch
@@ -74,6 +74,9 @@ def matches(doc, q):
 def search(target, body):
     names=sorted(resolve(target), key=lambda n:(n.startswith("."), n.startswith("logs"), n!="orders", n))  # business data first
     hits=[{"_index":n,"_id":str(1001+i),"_score":1.0,"_source":doc} for n in names for i,doc in enumerate(DOCS[n]) if matches(doc, body.get("query"))]
+    # typed: Elasticsearch 6 with its own type name. renamed: the same index on 7, where hits say _doc.
+    if MODE in ("typed","renamed"):
+        for hit in hits: hit["_type"]="order" if MODE=="typed" else "_doc"
     start=int(body.get("from",0) or 0); size=int(body.get("size",10) if body.get("size") is not None else 10)
     return {"took":4,"timed_out":False,"_shards":{"total":len(names),"successful":len(names),"skipped":0,"failed":0},"hits":{"total":{"value":len(hits),"relation":"eq"},"max_score":1.0,"hits":hits[start:start+size]}}
 def routing():
@@ -104,6 +107,7 @@ def cat():
         rows.append({"health":"green","status":"open","index":name,"id":f"x{i}Ab3Kq9Ze{i}","shardsPrimary":str(p),"shardsReplica":str(r),"docsCount":str(d),"docsDeleted":str(d//200),"storeSize":f"{size(d)*2/1048576:.1f}mb","creation.date.string":f"2026-12-{10+i:02d}T08:00:00.000Z"})
     return rows
 MODE="ok"      # ok | trouble (yellow, full disk, rejections) | partial (_nodes/stats and _stats refused) | down (every API refused)
+               # | nostate (_cluster/state refused) | typed, renamed (document types, see search)
 START=time.time()
 COUNTS={}      # requests per path, read with GET /__counts
 def node_stats():
@@ -133,7 +137,8 @@ class H(BaseHTTPRequestHandler):
         COUNTS[p]=COUNTS.get(p,0)+1
         if p=='/__mode': MODE=self.path.split('?')[1]; d={"mode":MODE}
         elif p=='/__counts': d=COUNTS
-        elif (MODE=="partial" and p.startswith(('/_nodes/stats','/_stats'))) or (MODE=="down" and p!='/'): code=403; d={"error":{"type":"security_exception","reason":"action is unauthorized"},"status":403}
+        elif (MODE=="partial" and p.startswith(('/_nodes/stats','/_stats'))) or (MODE=="nostate" and p=='/_cluster/state') or (MODE=="down" and p!='/'): code=403; d={"error":{"type":"security_exception","reason":"action is unauthorized"},"status":403}
+        elif p=='/_all': d={n:{"aliases":{a:{} for a in ALIAS.get(n,[])},"mappings":next(iter(mapping(n).values())),"settings":{}} for n in IDX}
         elif p=='/_cluster/settings': d={"persistent":{},"transient":{},"defaults":{"cluster":{"routing":{"allocation":{"disk":{"threshold_enabled":"true","watermark":{"low":"85%","high":"90%","flood_stage":"95%","low.max_headroom":"200GB","high.max_headroom":"150GB","flood_stage.max_headroom":"100GB"}}}},"max_shards_per_node":"1000"}}}
         elif p=='/_cluster/allocation/explain': d=EXPLAIN
         elif p=='/_cat/allocation': d=[{"node":NODES[n],"shards":str([10,9,9][i])} for i,n in enumerate(nl)]
